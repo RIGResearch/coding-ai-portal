@@ -1,0 +1,3222 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="terracotta">
+  <title>مسابقات کدنویسی و هوش مصنوعی | پژوهش‌سرای دانش‌آموزی جابر ابن حیان منطقه ریگ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and warm cream / nescafe / chocolate surfaces */
+      --background: #fbf6ee;
+      --surface-container-low: #f4eadb;
+      --surface-container: #ebdcc7;
+      --surface-container-high: #e1ccb0;
+      --surface-card: #fffaf3;
+
+      /* Deep chocolate & caramel ink */
+      --on-surface: #2b1810;
+      --on-surface-variant: #5c4033;
+      --on-dark-surface: #fcf5ea;
+      --on-dark-muted: #e5d2bc;
+
+      /* Borders & rules */
+      --outline: #9b7a5f;
+      --outline-variant: #dfd0bc;
+      --outline-warm: #d49d7a;
+
+      /* Vibrant orange, terracotta & caramel accents (WCAG AA compliant) */
+      --primary: #bf4410;
+      --primary-hover: #a1370b;
+      --primary-bright: #e8631c;
+      --on-primary: #ffffff;
+      --primary-container: #fce9dc;
+      --on-primary-container: #7c2808;
+      --secondary: #7b4f2c;
+      --secondary-container: #f0e1cf;
+      --tertiary: #1d6356;
+      --tertiary-container: #e1efe9;
+      --on-tertiary-container: #13473d;
+      --tertiary-border: #b5d6c9;
+      --error: #b82929;
+      --error-container: #fdeaea;
+      --on-error: #ffffff;
+
+      /* Semantic tokens */
+      --positive: #1d6356;
+      --warning: #9a5b0c;
+      --warning-container: #fdf0d8;
+      --focus: #bf4410;
+
+      /* Data series */
+      --data-1: #bf4410;
+      --data-2: #1d6356;
+      --data-3: #8f6524;
+      --data-4: #5c4033;
+      --data-5: #d96b27;
+      --data-6: #7c2808;
+      --data-context: #a39384;
+
+      /* Typography */
+      --font-headline: 'Vazirmatn', 'Cormorant Garamond', sans-serif;
+      --font-body: 'Vazirmatn', sans-serif;
+      --font-label: 'Vazirmatn', 'JetBrains Mono', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Vazirmatn', monospace;
+
+      /* Type scale (Dashboard / Data Explorer) */
+      --display-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.75rem);
+      --headline-size: clamp(1.3rem, 1.1rem + 0.65vw, 1.75rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.18vw, 1rem);
+      --label-size: 0.78rem;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.9rem;
+      --rounded-xl: 1.25rem;
+      --rounded-arch: 28px 28px 10px 10px;
+      --rounded-full: 9999px;
+
+      /* Gradients & Shadows */
+      --hero-gradient: linear-gradient(135deg, #2b1810 0%, #4b2819 48%, #7a3316 82%, #9d3e14 100%);
+      --accent-gradient: linear-gradient(135deg, #bf4410 0%, #e8631c 100%);
+      --warm-card-gradient: linear-gradient(180deg, #fffaf3 0%, #f4eadb 100%);
+      --chocolate-card-gradient: linear-gradient(145deg, #3b2218 0%, #5c3525 100%);
+      --brass-gradient: linear-gradient(90deg, #dfd0bc, #a6783d, #dfd0bc);
+      --soft-shadow: 0 4px 18px rgb(43 24 16 / 0.06);
+      --soft-shadow-raised: 0 12px 30px rgb(43 24 16 / 0.12);
+      --glow-orange: 0 8px 24px rgb(191 68 16 / 0.24);
+      --warm-hairline: 1px solid var(--outline-variant);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 140ms;
+      --dur-short: 240ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.75;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top Masthead & Navigation */
+    .site-header {
+      background: var(--hero-gradient);
+      color: var(--on-dark-surface);
+      border-bottom: 3px solid var(--primary-bright);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .header-top-strip {
+      background: rgb(0 0 0 / 0.22);
+      border-bottom: 1px solid rgb(255 255 255 / 0.12);
+      padding: var(--space-xs) var(--space-lg);
+      font-size: var(--label-size);
+      color: var(--on-dark-muted);
+    }
+
+    .header-top-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .lead-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: rgb(255 255 255 / 0.12);
+      border: 1px solid rgb(255 255 255 / 0.2);
+      padding: 0.2rem 0.75rem;
+      border-radius: var(--rounded-full);
+      color: var(--on-dark-surface);
+      font-weight: 600;
+    }
+
+    .header-main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      cursor: pointer;
+    }
+
+    .brand-emblem {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--rounded-lg);
+      background: var(--accent-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-primary);
+      box-shadow: var(--glow-orange);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.3;
+      color: var(--on-dark-surface);
+    }
+
+    .brand-subtitle {
+      font-size: 0.82rem;
+      color: var(--on-dark-muted);
+      margin: 0;
+    }
+
+    .main-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.45rem 0.95rem;
+      border-radius: var(--rounded-full);
+      border: 1px solid rgb(255 255 255 / 0.16);
+      background: rgb(255 255 255 / 0.08);
+      color: var(--on-dark-surface);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-btn:hover {
+      background: rgb(255 255 255 / 0.18);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.is-active {
+      background: var(--accent-gradient);
+      border-color: var(--primary-bright);
+      color: var(--on-primary);
+      box-shadow: var(--glow-orange);
+    }
+
+    /* Breadcrumb Bar */
+    .breadcrumb-bar {
+      background: var(--surface-container-low);
+      border-bottom: var(--warm-hairline);
+      padding: var(--space-sm) var(--space-lg);
+    }
+
+    .breadcrumb-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .breadcrumb-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    .breadcrumb-link {
+      background: transparent;
+      border: none;
+      padding: 0.25rem 0.45rem;
+      border-radius: var(--rounded);
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .breadcrumb-link:hover {
+      background: var(--primary-container);
+    }
+
+    .breadcrumb-current {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .status-chip-saved {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--tertiary-border);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* Hero Section */
+    .hero-panel {
+      position: relative;
+      border-radius: var(--rounded-xl);
+      background: var(--hero-gradient);
+      color: var(--on-dark-surface);
+      padding: var(--space-xl);
+      box-shadow: var(--soft-shadow-raised);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .hero-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: var(--rounded-full);
+      background: rgb(255 255 255 / 0.12);
+      border: 1px solid rgb(255 255 255 / 0.24);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--on-dark-surface);
+      margin-bottom: var(--space-md);
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-dark-surface);
+    }
+
+    .hero-title .highlight-word {
+      color: var(--primary-container);
+      border-bottom: 3px solid var(--primary-bright);
+      padding-bottom: 2px;
+    }
+
+    .hero-desc {
+      font-size: 1.02rem;
+      color: var(--on-dark-muted);
+      margin: 0 0 var(--space-lg) 0;
+      max-width: 60ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--rounded-full);
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: var(--on-primary);
+      box-shadow: var(--glow-orange);
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary-light {
+      background: rgb(255 255 255 / 0.12);
+      border-color: rgb(255 255 255 / 0.32);
+      color: var(--on-dark-surface);
+    }
+
+    .btn-secondary-light:hover {
+      background: rgb(255 255 255 / 0.22);
+    }
+
+    .btn-outline {
+      background: var(--surface-card);
+      border-color: var(--outline);
+      color: var(--on-surface);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-container-low);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .btn-danger-soft {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .hero-mentor-card {
+      position: relative;
+      z-index: 1;
+      background: rgb(255 250 243 / 0.96);
+      color: var(--on-surface);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg);
+      border: 2px solid var(--outline-warm);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .mentor-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: var(--space-sm);
+    }
+
+    .mentor-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--on-surface);
+      margin: 0 0 0.25rem 0;
+    }
+
+    .mentor-role {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .mentor-note {
+      font-size: 0.86rem;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    /* Terracotta Arch KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .arch-card {
+      background: var(--warm-card-gradient);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .arch-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .arch-card.is-featured {
+      background: var(--primary-container);
+      border-color: var(--outline-warm);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .kpi-value {
+      font-size: 2.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.15;
+      margin-bottom: var(--space-xs);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-caption {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Ornamental Brass Divider */
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+      color: var(--secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Section Headings */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .section-subtitle {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      margin: 0.25rem 0 0 0;
+    }
+
+    /* 4 Major Educational Stage Cards */
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .stage-card {
+      position: relative;
+      background: var(--surface-card);
+      border: 1px solid var(--outline-variant);
+      border-top: 5px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .stage-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--soft-shadow-raised);
+      border-color: var(--primary);
+    }
+
+    .stage-card.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: var(--glow-orange);
+    }
+
+    .stage-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .stage-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stage-count-pill {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--tertiary-border);
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .stage-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin: 0 0 0.35rem 0;
+      color: var(--on-surface);
+    }
+
+    .stage-tracks-summary {
+      font-size: 0.86rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .stage-action-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Filter & Smart Search Toolbar */
+    .explorer-toolbar {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .input-control, .select-control, .textarea-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.55rem 0.9rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--surface-card);
+      color: var(--on-surface);
+      font-size: 0.92rem;
+      transition: box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .select-control {
+      padding-left: 2rem;
+    }
+
+    .input-control:focus, .select-control:focus, .textarea-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgb(191 68 16 / 0.18);
+    }
+
+    /* 9 Tracks Explorer Cards */
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .track-card {
+      background: var(--surface-card);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .track-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--soft-shadow-raised);
+      border-color: var(--outline-warm);
+    }
+
+    .track-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .appendix-badge {
+      background: var(--secondary-container);
+      color: var(--secondary);
+      border: 1px solid var(--outline-variant);
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--rounded-full);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .team-badge {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--tertiary-border);
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .track-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+
+    .track-summary {
+      font-size: 0.89rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .tech-tag {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      color: var(--on-surface);
+      padding: 0.18rem 0.55rem;
+      border-radius: var(--rounded);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .track-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--warm-hairline);
+    }
+
+    /* Panels & Data Tables */
+    .panel {
+      background: var(--surface-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .panel-warm {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .callout-box {
+      background: var(--primary-container);
+      border-right: 5px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--on-primary-container);
+    }
+
+    .callout-emerald {
+      background: var(--tertiary-container);
+      border-right: 5px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--on-tertiary-container);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--rounded);
+      border: var(--warm-hairline);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 800;
+      text-align: right;
+      padding: 0.75rem 0.9rem;
+      border-bottom: 2px solid var(--outline);
+    }
+
+    td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: var(--warm-hairline);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-container-low); }
+
+    .num-cell {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    /* Track Detail View */
+    .track-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      border: var(--warm-hairline);
+    }
+
+    .switcher-pill {
+      min-height: 40px;
+      padding: 0.35rem 0.8rem;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-card);
+      color: var(--on-surface);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .switcher-pill:hover { background: var(--primary-container); }
+    .switcher-pill.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .detail-two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .spec-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .spec-item {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .spec-item-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      margin-bottom: 0.25rem;
+    }
+
+    .spec-item-value {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--on-surface);
+    }
+
+    .score-meter-box {
+      background: var(--chocolate-card-gradient);
+      color: var(--on-dark-surface);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+
+    .progress-track {
+      height: 12px;
+      border-radius: var(--rounded-full);
+      background: rgb(255 255 255 / 0.16);
+      overflow: hidden;
+      margin: var(--space-sm) 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--accent-gradient);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .score-input {
+      width: 72px;
+      min-height: 36px;
+      padding: 0.25rem 0.45rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--surface-card);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Checklist Items */
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--warm-hairline);
+      background: var(--surface-card);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .checklist-item:hover { background: var(--surface-container-low); }
+    .checklist-item.is-checked {
+      background: var(--tertiary-container);
+      border-color: var(--tertiary-border);
+    }
+
+    .checklist-checkbox {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--tertiary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Accordion FAQ */
+    .faq-item {
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      background: var(--surface-card);
+      overflow: hidden;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      min-height: 52px;
+      padding: var(--space-md) var(--space-lg);
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      text-align: right;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+
+    .faq-trigger:hover { background: var(--surface-container-low); }
+
+    .faq-answer {
+      padding: 0 var(--space-lg) var(--space-md);
+      color: var(--on-surface-variant);
+      border-top: var(--warm-hairline);
+      background: var(--surface-container-low);
+    }
+
+    /* Stepper Timeline */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .step-card {
+      background: var(--surface-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      position: relative;
+    }
+
+    .step-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--rounded);
+      background: var(--accent-gradient);
+      color: var(--on-primary);
+      font-weight: 800;
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Chart Container */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 380px;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--chocolate-card-gradient);
+      color: var(--on-dark-surface);
+      border-top: 4px solid var(--primary-bright);
+      margin-top: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg);
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-xl);
+    }
+
+    .footer-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary-container);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .footer-text {
+      font-size: 0.88rem;
+      color: var(--on-dark-muted);
+      margin: 0 0 0.45rem 0;
+    }
+
+    .footer-bottom {
+      max-width: 1240px;
+      margin: var(--space-lg) auto 0;
+      padding-top: var(--space-md);
+      border-top: 1px solid rgb(255 255 255 / 0.14);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.82rem;
+      color: var(--on-dark-muted);
+    }
+
+    .hidden-view { display: none !important; }
+    .stack-md { display: flex; flex-direction: column; gap: var(--space-md); }
+    .stack-sm { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+    @media (max-width: 900px) {
+      .hero-panel { grid-template-columns: 1fr; }
+      .detail-two-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { grid-template-columns: 1fr; padding: var(--space-md); }
+      .hero-panel { padding: var(--space-lg); }
+      .header-main { padding: var(--space-md); }
+      body { padding: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-top-strip">
+      <div class="header-top-inner">
+        <span>هشتمین جشنواره علمی–پژوهشی و نهمین دوره مسابقات کدنویسی و هوش مصنوعی (سال تحصیلی ۱۴۰۵–۱۴۰۶) | بخشنامه ۴۰۰/۴۳۳</span>
+        <span class="lead-pill">
+          <i data-lucide="award" style="width:15px;height:15px;" aria-hidden="true"></i>
+          <span>مهندس الهام خلفی – دبیر پژوهش‌سرای جابر ابن حیان، محور کدنویسی و هوش مصنوعی</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="header-main">
+      <div class="brand-block" onclick="navigateTo('home')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')navigateTo('home')">
+        <div class="brand-emblem" aria-hidden="true">
+          <i data-lucide="cpu" style="width:28px;height:28px;"></i>
+        </div>
+        <div>
+          <h1 class="brand-title">پژوهش‌سرای دانش‌آموزی جابر ابن حیان منطقه ریگ</h1>
+          <p class="brand-subtitle">درگاه جامع مسابقات کدنویسی و هوش مصنوعی | از ایده تا پروژه واقعی</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="ناوبری اصلی">
+        <button type="button" class="nav-btn is-active" data-nav="home" onclick="navigateTo('home')">
+          <i data-lucide="home" style="width:16px;height:16px;" aria-hidden="true"></i>
+          <span>صفحه اصلی</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="track" onclick="navigateTo('track', currentTrackId)">
+          <i data-lucide="layers" style="width:16px;height:16px;" aria-hidden="true"></i>
+          <span>گرایش‌های ۹گانه</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="registration" onclick="navigateTo('registration')">
+          <i data-lucide="clipboard-list" style="width:16px;height:16px;" aria-hidden="true"></i>
+          <span>راهنمای ثبت‌نام و داوری</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="checklist" onclick="navigateTo('checklist')">
+          <i data-lucide="check-square" style="width:16px;height:16px;" aria-hidden="true"></i>
+          <span>چک‌لیست آمادگی</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="ideas" onclick="navigateTo('ideas')">
+          <i data-lucide="lightbulb" style="width:16px;height:16px;" aria-hidden="true"></i>
+          <span>آزمایشگاه ایده</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="faq" onclick="navigateTo('faq')">
+          <i data-lucide="help-circle" style="width:16px;height:16px;" aria-hidden="true"></i>
+          <span>پرسش‌های پرتکرار</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="contact" onclick="navigateTo('contact')">
+          <i data-lucide="message-square" style="width:16px;height:16px;" aria-hidden="true"></i>
+          <span>ارتباط با دبیر محور</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Breadcrumb Bar -->
+  <div class="breadcrumb-bar">
+    <div class="breadcrumb-inner">
+      <ol class="breadcrumb-list" id="breadcrumb-list" aria-label="مسیر بازگشت">
+        <li><button type="button" class="breadcrumb-link" onclick="navigateTo('home')">خانه</button></li>
+      </ol>
+      <div class="status-chip-saved" id="state-status-chip">
+        <i data-lucide="bookmark-check" style="width:14px;height:14px;" aria-hidden="true"></i>
+        <span id="state-status-text">آماده بهره‌برداری</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="page-grid">
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="stack-md">
+
+      <!-- Hero Banner -->
+      <div class="hero-panel">
+        <svg class="hero-pattern" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <pattern id="zellige-grid" width="60" height="60" patternUnits="userSpaceOnUse">
+              <path d="M30 0 L60 30 L30 60 L0 30 Z" fill="none" stroke="white" stroke-width="1.2"/>
+              <circle cx="30" cy="30" r="8" fill="none" stroke="white" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#zellige-grid)"/>
+        </svg>
+
+        <div class="hero-content">
+          <div class="hero-kicker">
+            <i data-lucide="sparkles" style="width:15px;height:15px;" aria-hidden="true"></i>
+            <span>نهمین دوره مسابقات کشوری کدنویسی و هوش مصنوعی | سال تحصیلی ۱۴۰۵–۱۴۰۶</span>
+          </div>
+          <h2 class="hero-title">
+            <span class="highlight-word">از ایده تا پروژه واقعی</span>
+            در پژوهش‌سرای جابر ابن حیان منطقه ریگ
+          </h2>
+          <p class="hero-desc">
+            مرجع تخصصی دانش‌آموزان دوره دوم ابتدایی، متوسطه اول، متوسطه دوم نظری و فنی‌وحرفه‌ای و کاردانش برای شناخت دقیق ۹ گرایش رسمی شیوه‌نامه، بارم‌بندی نمون‌برگ‌های داوری و بسته‌بندی استاندارد مستندات تا مرحله کشوری.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" onclick="scrollToExplorer()">
+              <i data-lucide="compass" style="width:18px;height:18px;" aria-hidden="true"></i>
+              <span>کاوش ۹ گرایش رسمی</span>
+            </button>
+            <button type="button" class="btn btn-secondary-light" onclick="navigateTo('checklist')">
+              <i data-lucide="check-circle-2" style="width:18px;height:18px;" aria-hidden="true"></i>
+              <span>چک‌لیست آمادگی اثر</span>
+            </button>
+            <button type="button" class="btn btn-secondary-light" onclick="navigateTo('ideas')">
+              <i data-lucide="flask-conical" style="width:18px;height:18px;" aria-hidden="true"></i>
+              <span>آزمایشگاه ایده</span>
+            </button>
+          </div>
+        </div>
+
+        <aside class="hero-mentor-card" aria-label="معرفی مسئول و راهبر علمی">
+          <div class="mentor-badge">
+            <i data-lucide="user-check" style="width:14px;height:14px;" aria-hidden="true"></i>
+            <span>مسئول و راهبر علمی محور</span>
+          </div>
+          <h3 class="mentor-name">مهندس الهام خلفی</h3>
+          <p class="mentor-role">دبیر پژوهش‌سرای جابر ابن حیان، محور کدنویسی و هوش مصنوعی</p>
+          <p class="mentor-note">
+            هدایت علمی تیم‌های دانش‌آموزی منطقه ریگ، برگزاری کارگاه‌های تخصصی تفکر الگوریتمی و هوش مصنوعی، بررسی انطباق مستندات با نمون‌برگ‌های داوری و پشتیبانی از آثار راه‌یافته به مراحل استانی و کشوری.
+          </p>
+          <button type="button" class="btn btn-outline" style="width:100%;" onclick="navigateTo('contact')">
+            <i data-lucide="send" style="width:16px;height:16px;" aria-hidden="true"></i>
+            <span>ارتباط و راهنمایی با دبیر محور</span>
+          </button>
+        </aside>
+      </div>
+
+      <!-- KPI Arch Cards -->
+      <div class="kpi-grid">
+        <div class="arch-card is-featured">
+          <div class="kpi-label">گرایش‌های رسمی شیوه‌نامه</div>
+          <div class="kpi-value">۹ گرایش</div>
+          <div class="kpi-caption">از اسکرچ تا هوش مصنوعی و دفاع سایبری</div>
+        </div>
+        <div class="arch-card">
+          <div class="kpi-label">حد نصاب مرحله استانی</div>
+          <div class="kpi-value">۷۰ امتیاز</div>
+          <div class="kpi-caption">حداقل امتیاز برای راهیابی به کشوری</div>
+        </div>
+        <div class="arch-card">
+          <div class="kpi-label">سهم دفاع و راستی‌آزمایی</div>
+          <div class="kpi-value">۱۵ امتیاز</div>
+          <div class="kpi-caption">مصاحبه حضوری یا آنلاین تمام اعضای تیم</div>
+        </div>
+        <div class="arch-card">
+          <div class="kpi-label">مدت فیلم استاندارد اثر</div>
+          <div class="kpi-value">۱۰ تا ۱۵ دقیقه</div>
+          <div class="kpi-caption">فرمت MP4 / H.264 با حجم ۶۰ تا ۹۰ مگابایت</div>
+        </div>
+      </div>
+
+      <div class="ornament-rule">◆ انتخاب مقطع تحصیلی برای ورود سریع ◆</div>
+
+      <!-- 4 Big Educational Stage Cards -->
+      <div>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">۴ مسیر تخصصی بر اساس مقطع تحصیلی</h2>
+            <p class="section-subtitle">روی هر مقطع کلیک کنید تا گرایش‌های مجاز آن مقطع به صورت خودکار فیلتر و نمایش داده شوند.</p>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="applyStageFilter('all')">
+            <span>نمایش همه گرایش‌ها</span>
+          </button>
+        </div>
+
+        <div class="stages-grid" id="stage-cards-grid">
+          <article class="stage-card" data-stage-card="elem2" onclick="selectStageCard('elem2')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')selectStageCard('elem2')">
+            <div>
+              <div class="stage-card-header">
+                <div class="stage-icon"><i data-lucide="puzzle" style="width:24px;height:24px;" aria-hidden="true"></i></div>
+                <span class="stage-count-pill">۱ گرایش تخصصی</span>
+              </div>
+              <h3 class="stage-title" style="margin-top:var(--space-md);">۱. دوره دوم ابتدایی</h3>
+              <p class="stage-tracks-summary">ویژه دانش‌آموزان پایه‌های چهارم تا ششم: گرایش <strong>بازی‌سازی با اسکرچ</strong> (انفرادی یا تیم ۲ یا ۳ نفره) با تمرکز بر قصه‌پردازی، تفکر الگوریتمی و عناصر بومی.</p>
+            </div>
+            <div class="stage-action-hint">
+              <span>مشاهده ضوابط و شروع</span>
+              <i data-lucide="arrow-left" style="width:16px;height:16px;" aria-hidden="true"></i>
+            </div>
+          </article>
+
+          <article class="stage-card" data-stage-card="mid1" onclick="selectStageCard('mid1')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')selectStageCard('mid1')">
+            <div>
+              <div class="stage-card-header">
+                <div class="stage-icon"><i data-lucide="users" style="width:24px;height:24px;" aria-hidden="true"></i></div>
+                <span class="stage-count-pill">انجمن + اسکرچ و گرایش‌ها</span>
+              </div>
+              <h3 class="stage-title" style="margin-top:var(--space-md);">۲. دوره اول متوسطه</h3>
+              <p class="stage-tracks-summary">محور اختصاصی <strong>انجمن علمی–پژوهشی کدنویسی و هوش مصنوعی</strong> (تیم ۳ نفره) و <strong>بازی‌سازی با اسکرچ</strong>، به همراه امکان شرکت در سایر گرایش‌های کدنویسی متوسطه اول.</p>
+            </div>
+            <div class="stage-action-hint">
+              <span>فیلتر گرایش‌های متوسطه اول</span>
+              <i data-lucide="arrow-left" style="width:16px;height:16px;" aria-hidden="true"></i>
+            </div>
+          </article>
+
+          <article class="stage-card" data-stage-card="high2_theo" onclick="selectStageCard('high2_theo')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')selectStageCard('high2_theo')">
+            <div>
+              <div class="stage-card-header">
+                <div class="stage-icon"><i data-lucide="code-2" style="width:24px;height:24px;" aria-hidden="true"></i></div>
+                <span class="stage-count-pill">۷ گرایش پیشرفته</span>
+              </div>
+              <h3 class="stage-title" style="margin-top:var(--space-md);">۳. دوره دوم متوسطه نظری</h3>
+              <p class="stage-tracks-summary">تفکر الگوریتمی، نرم‌افزار دسکتاپ، اپلیکیشن موبایل، توسعه وب، هوش مصنوعی و علوم شناختی، بازی‌های رایانه‌ای (Unity/Unreal) و دفاع سایبری (CTF).</p>
+            </div>
+            <div class="stage-action-hint">
+              <span>نمایش ۷ گرایش نظری</span>
+              <i data-lucide="arrow-left" style="width:16px;height:16px;" aria-hidden="true"></i>
+            </div>
+          </article>
+
+          <article class="stage-card" data-stage-card="high2_tech" onclick="selectStageCard('high2_tech')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')selectStageCard('high2_tech')">
+            <div>
+              <div class="stage-card-header">
+                <div class="stage-icon"><i data-lucide="wrench" style="width:24px;height:24px;" aria-hidden="true"></i></div>
+                <span class="stage-count-pill">۶ گرایش تخصصی</span>
+              </div>
+              <h3 class="stage-title" style="margin-top:var(--space-md);">۴. دوره دوم فنی‌وحرفه‌ای و کاردانش</h3>
+              <p class="stage-tracks-summary">مسیرهای مهارت‌محور و کارآفرین: نرم‌افزار دسکتاپ، اپلیکیشن موبایل، توسعه وب، هوش مصنوعی و علوم شناختی، بازی‌های رایانه‌ای و دفاع سایبری.</p>
+            </div>
+            <div class="stage-action-hint">
+              <span>نمایش ۶ گرایش مهارتی</span>
+              <i data-lucide="arrow-left" style="width:16px;height:16px;" aria-hidden="true"></i>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Smart Search & Filter Explorer -->
+      <div id="tracks-explorer-anchor" class="stack-md" style="margin-top: var(--space-md);">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">کاوشگر هوشمند گرایش‌های ۹گانه</h2>
+            <p class="section-subtitle" id="explorer-result-summary">نمایش تمام ۹ گرایش رسمی شیوه‌نامه ۱۴۰۵–۱۴۰۶</p>
+          </div>
+        </div>
+
+        <div class="explorer-toolbar" role="search" aria-label="فیلتر و جست‌وجوی هوشمند گرایش‌ها">
+          <div class="field-group">
+            <label class="field-label" for="search-input">جست‌وجوی هوشمند (نام گرایش، زبان، خروجی یا کلیدواژه)</label>
+            <input id="search-input" type="search" class="input-control" placeholder="مثلاً: پایتون، Unity، اسکرچ، apk، پرچم، هشتگ..." oninput="filterTracks()">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="stage-select">فیلتر مقطع تحصیلی</label>
+            <select id="stage-select" class="select-control" onchange="filterTracks()">
+              <option value="all">همه مقاطع تحصیلی</option>
+              <option value="elem2">دوره دوم ابتدایی</option>
+              <option value="mid1">دوره اول متوسطه</option>
+              <option value="high2_theo">دوره دوم متوسطه نظری</option>
+              <option value="high2_tech">دوره دوم فنی‌وحرفه‌ای و کاردانش</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="team-select">نوع شرکت (انفرادی / گروهی)</label>
+            <select id="team-select" class="select-control" onchange="filterTracks()">
+              <option value="all">همه حالت‌ها</option>
+              <option value="solo_or_team">انفرادی یا تیمی (۲ یا ۳ نفره)</option>
+              <option value="team_2">الزاماً تیم ۲ نفره</option>
+              <option value="team_3">الزاماً تیم ۳ نفره</option>
+              <option value="solo_or_2">انفرادی یا تیم ۲ نفره</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-outline" onclick="resetExplorerFilters()">
+            <i data-lucide="rotate-ccw" style="width:16px;height:16px;" aria-hidden="true"></i>
+            <span>پاک کردن فیلترها</span>
+          </button>
+        </div>
+
+        <div class="tracks-grid" id="tracks-grid"></div>
+      </div>
+
+      <!-- Comparative Rubric Chart -->
+      <div class="panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">مقایسه ساختار ۱۰۰ امتیازی داوری در ۹ گرایش (نمون‌برگ ۲)</h2>
+            <p class="section-subtitle">توزیع وزن مستندات، ایده و خلاقیت، طراحی بصری، پیاده‌سازی فنی، بخش اختصاصی و مصاحبه راستی‌آزمایی در هر گرایش</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="rubric-chart" aria-label="نمودار مقایسه بارم‌بندی داوری ۹ گرایش"></canvas>
+        </div>
+      </div>
+
+      <!-- About Us & Scientific Lead -->
+      <div class="panel-warm">
+        <div class="detail-two-col">
+          <div>
+            <h2 class="section-title" style="margin-bottom:var(--space-sm);">درباره پژوهش‌سرای دانش‌آموزی جابر ابن حیان منطقه ریگ</h2>
+            <p>
+              پژوهش‌سرای دانش‌آموزی جابر ابن حیان منطقه ریگ به عنوان کانون تخصصی پژوهش، فناوری و نوآوری دانش‌آموزان منطقه، مأموریت دارد استعدادهای علاقه‌مند به علوم کامپیوتر، برنامه‌نویسی، بازی‌سازی، هوش مصنوعی، علوم شناختی و امنیت سایبری را شناسایی و از مرحله جرقه‌زدن ایده تا تولید محصول کاربردی و دفاع در سطوح منطقه‌ای، استانی و کشوری راهبری نماید.
+            </p>
+            <p>
+              مسئولیت هدایت علمی و اجرایی محور کدنویسی و هوش مصنوعی بر عهده <strong>مهندس الهام خلفی – دبیر پژوهش‌سرای جابر ابن حیان، محور کدنویسی و هوش مصنوعی</strong> است که با برگزاری کارگاه‌های تخصصی و جلسات رفع اشکال پیش از داوری، زمینه موفقیت تیم‌های منطقه را فراهم می‌سازند.
+            </p>
+          </div>
+          <div class="callout-box">
+            <h3 style="margin:0 0 var(--space-sm) 0;font-size:1.05rem;">ارزش افزوده عضویت و حضور موثر در پژوهش‌سرا</h3>
+            <p style="margin:0 0 var(--space-sm) 0;font-size:0.9rem;">
+              به استناد تبصره ماده ۱۰۴ آیین‌نامه اجرایی مدارس (مصوب جلسه ۴۱ کمیسیون معین شورای عالی آموزش و پرورش مورخ ۱۴۰۰/۰۵/۱۰)، عضویت و فعالیت دانش‌آموزان در پژوهش‌سراهای دانش‌آموزی و حضور موثر آنان در مراحل استانی و کشوری جشنواره علمی–پژوهشی با تایید معلم مربوطه، می‌تواند در تعیین نمره ارزشیابی مستمر نوبت‌های اول و دوم سهم داشته باشد.
+            </p>
+            <button type="button" class="btn btn-primary" onclick="navigateTo('registration')">
+              <span>مطالعه مقررات کامل جشنواره</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 2: TRACK DETAIL ==================== -->
+    <section id="view-track" class="stack-md hidden-view">
+      <div class="track-switcher" id="track-switcher" aria-label="جابجایی سریع بین گرایش‌ها"></div>
+      <div id="track-detail-container" class="stack-md"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: REGISTRATION & JUDGING GUIDE ==================== -->
+    <section id="view-registration" class="stack-md hidden-view">
+      <div class="panel">
+        <h2 class="section-title">راهنمای گام‌به‌گام ثبت‌نام، تولید اثر و فرآیند داوری</h2>
+        <p class="section-subtitle">منطبق بر بخشنامه شماره ۴۰۰/۴۳۳ مورخ ۱۴۰۵/۰۸/۲۶ و شرایط عمومی بند «ت» و «ث» و «ج» شیوه‌نامه</p>
+
+        <div class="steps-grid" style="margin-top:var(--space-lg);">
+          <article class="step-card">
+            <div class="step-num-badge">۱</div>
+            <h3 style="margin:0 0 0.4rem 0;font-size:1.02rem;">تشکیل تیم هم‌شرایط و عضویت در انجمن</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--on-surface-variant);">
+              تمام اعضای تیم باید از <strong>یک منطقه، یک دوره تحصیلی و یک جنسیت</strong> باشند. دریافت گواهی عضویت در انجمن کدنویسی و هوش مصنوعی مدرسه با آدرس انجمن و مهر مدرسه در اغلب گرایش‌ها دارای ۳ تا ۴ امتیاز مستقیم است.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num-badge">۲</div>
+            <h3 style="margin:0 0 0.4rem 0;font-size:1.02rem;">ثبت‌نام در سامانه رسمی</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--on-surface-variant);">
+              نشانی و نحوه ثبت‌نام از طریق کانال رسمی پژوهش‌سراها در شبکه ملی شاد (shad.ir/pajouheshsara) و کانال کدنویسی (@codenevisi) اعلام می‌شود. در گرایش تفکر الگوریتمی پس از مرحله منطقه‌ای، بارگذاری مستندات در سامانه مای‌مدیو انجام می‌گیرد.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num-badge">۳</div>
+            <h3 style="margin:0 0 0.4rem 0;font-size:1.02rem;">توسعه اثر، گزارش AI و فیلم استاندارد</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--on-surface-variant);">
+              در صورت استفاده از ابزارهای هوش مصنوعی یا API در هر مرحله، گزارش کامل آن الزامی است. فیلم ارائه اثر باید با فرمت <strong>MP4 (H.264)</strong>، وضوح <strong>۱۲۸۰×۷۲۰</strong>، نرخ فریم <strong>۲۵fps</strong>، مدت <strong>۱۰ تا ۱۵ دقیقه</strong> و حجم <strong>۶۰ تا ۹۰ مگابایت</strong> با تصویر کوچک وبکم تهیه شود.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num-badge">۴</div>
+            <h3 style="margin:0 0 0.4rem 0;font-size:1.02rem;">تکمیل نمون‌برگ ۱ و ارسال فایل ZIP</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--on-surface-variant);">
+              شناسنامه اثر (نمون‌برگ ۱) باید به هر دو صورت <strong>Word و PDF</strong> با امضای استاد راهنما، مدیر مدرسه و مدیر پژوهش‌سرا تکمیل شده و همراه مستندات در یک فایل ZIP به نام <strong>کد ملی سرگروه</strong> ارسال شود.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num-badge">۵</div>
+            <h3 style="margin:0 0 0.4rem 0;font-size:1.02rem;">داوری منطقه‌ای و هدایت تخصصی</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--on-surface-variant);">
+              پژوهش‌سرای جابر ابن حیان منطقه ریگ با نظارت معاونت آموزش متوسطه منطقه داوری را انجام داده و پیش از معرفی برگزیدگان به قطب استانی، فرآیند راهنمایی و رفع نقاط ضعف آثار را اجرا می‌کند.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num-badge">۶</div>
+            <h3 style="margin:0 0 0.4rem 0;font-size:1.02rem;">مرحله استانی (حداقل ۷۰ امتیاز) و کشوری</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--on-surface-variant);">
+              در مرحله استانی، کسب حداقل <strong>۷۰ امتیاز</strong> مطابق سهمیه استان شرط راهیابی به مرحله کشوری است. مرحله دوم کشوری شامل دفاع حضوری یا آنلاین با حضور همزمان تمام اعضای تیم است.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <div class="detail-two-col">
+        <div class="panel">
+          <h3 style="margin-top:0;">ساختار الزامی شناسنامه اثر (نمون‌برگ ۱)</h3>
+          <p style="font-size:0.9rem;color:var(--on-surface-variant);">
+            چنانچه شناسنامه اثر (نمون‌برگ ۱) به طور کامل تکمیل و به صورت فایل‌های Word و PDF ارسال نشود، اثر از فرآیند داوری کنار گذاشته خواهد شد.
+          </p>
+          <ul style="padding-right:1.25rem;margin:0;">
+            <li><strong>مشخصات هویتی اثر:</strong> نام مسابقه، گرایش، عنوان اثر، کد ثبت اثر در سامانه.</li>
+            <li><strong>مشخصات واحد آموزشی:</strong> استان، شهرستان، ناحیه/منطقه، نام و کد مدرسه، تلفن با پیش‌شماره، نام پژوهش‌سرای دانش‌آموزی، نام تیم.</li>
+            <li><strong>جدول اعضای تیم (حداکثر ۳ نفر):</strong> نام و نام خانوادگی، کد ملی، پایه، رشته تحصیلی، سمت (سرگروه/عضو)، تلفن.</li>
+            <li><strong>محتوای علمی:</strong> اهداف، ویژگی‌های برجسته اثر (حداقل ۳ مورد)، کلمات کلیدی (۵ تا ۸ کلمه).</li>
+            <li><strong>فیلدهای توضیحات ۱، ۲ و ۳:</strong> متناسب با بند ۴ راهنمای هر گرایش (لینک کانال در انجمن، نوآوری‌ها و نحوه طراحی در اسکرچ/وب/دسکتاپ/موبایل/AI/بازی، میزان آشنایی در تفکر الگوریتمی و دفاع سایبری).</li>
+            <li><strong>تاییدیه‌ها:</strong> نام و تلفن استاد راهنما + تاریخ و امضای استاد راهنما، مدیر واحد آموزشی مجری و مدیر پژوهش‌سرای دانش‌آموزی مجری.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0;">نمون‌برگ نظارت بر داوری مرحله استانی (۱۰۰ امتیاز)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>موضوع ارزیابی</th>
+                  <th style="text-align:center;">ضریب</th>
+                  <th style="text-align:center;">حداکثر امتیاز</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>۱. ایجاد شرایط مناسب جهت استفاده از حداکثر زمان دفاع</td>
+                  <td class="num-cell">× ۱</td>
+                  <td class="num-cell">۱۰</td>
+                </tr>
+                <tr>
+                  <td>۲. راستی‌آزمایی روش انجام اثر</td>
+                  <td class="num-cell">× ۳</td>
+                  <td class="num-cell">۳۰</td>
+                </tr>
+                <tr>
+                  <td>۳. طرح سوالات علمی و تخصصی مبتنی بر اثر ارائه شده</td>
+                  <td class="num-cell">× ۳</td>
+                  <td class="num-cell">۳۰</td>
+                </tr>
+                <tr>
+                  <td>۴. طرح نقدهای سازنده و بی‌طرفانه</td>
+                  <td class="num-cell">× ۲</td>
+                  <td class="num-cell">۲۰</td>
+                </tr>
+                <tr>
+                  <td>۵. توجه به عدم مشارکت استاد راهنما و تعامل داوران در زمان دفاع</td>
+                  <td class="num-cell">× ۱</td>
+                  <td class="num-cell">۱۰</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout-emerald" style="margin-top:var(--space-md);font-size:0.86rem;">
+            <strong>نکته کپی‌برداری و آثار غیر دانش‌آموزی:</strong> در صورت تشخیص اثر فرا دانش‌آموزی، کپی‌برداری از طرح‌های موجود یا اثر خارج از محدوده علمی گرایش با رای حداقل دوسوم تیم داوران، امتیاز اثر صفر منظور می‌شود.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-warm">
+        <h3 style="margin-top:0;">شرایط عمومی مهم (بند «ت» شیوه‌نامه)</h3>
+        <div class="stages-grid">
+          <div class="spec-item">
+            <div class="spec-item-label">شرکت در چند گرایش</div>
+            <div class="spec-item-value" style="font-weight:500;">هر تیم به شرط ارائه آثار کاملاً متفاوت، مجاز به شرکت در بیش از یک گرایش است؛ اما یک اثر مشخص فقط در یک مسابقه جشنواره پذیرفته می‌شود.</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-item-label">آثار دوره‌های گذشته</div>
+            <div class="spec-item-value" style="font-weight:500;">آثار دارای رتبه استانی یا کشوری در سنوات قبل (جشنواره علمی–پژوهشی، نوجوان خوارزمی و...) حذف می‌شوند. آثار بی‌رتبه فقط با رفع اشکال، تکمیل، عنوان جدید و ذکر در شناسنامه مجازند.</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-item-label">مشارکت تیمی و پوشش</div>
+            <div class="spec-item-value" style="font-weight:500;">تسلط و حضور تمام اعضای تیم در ارائه علمی الزامی است (عدم رعایت باعث کسر نمره می‌شود). رعایت پوشش دانش‌آموزی وفق ماده ۸۵ آیین‌نامه اجرایی مدارس ضروری است.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: INTERACTIVE CHECKLIST ==================== -->
+    <section id="view-checklist" class="stack-md hidden-view">
+      <div class="panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">چک‌لیست تعاملی آمادگی ارسال پروژه</h2>
+            <p class="section-subtitle">گرایش خود را انتخاب کنید تا موارد الزامی پیش از بسته‌بندی نهایی فایل ZIP بررسی و ذخیره شوند.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);">
+            <button type="button" class="btn btn-outline" onclick="exportChecklistReport()">
+              <i data-lucide="download" style="width:16px;height:16px;" aria-hidden="true"></i>
+              <span>خروجی متنی چک‌لیست</span>
+            </button>
+            <button type="button" class="btn btn-danger-soft" id="btn-reset-checklist" onclick="resetChecklistForTrack(this)">
+              <i data-lucide="trash-2" style="width:16px;height:16px;" aria-hidden="true"></i>
+              <span>بازنشانی چک‌لیست</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="explorer-toolbar" style="margin-bottom:var(--space-lg);">
+          <div class="field-group">
+            <label class="field-label" for="checklist-track-select">انتخاب گرایش جهت بررسی مدارک و شرایط</label>
+            <select id="checklist-track-select" class="select-control" onchange="changeChecklistTrack(this.value)"></select>
+          </div>
+          <div class="field-group">
+            <span class="field-label">وضعیت پیشرفت آمادگی اثر</span>
+            <div style="display:flex;align-items:center;gap:var(--space-md);min-height:44px;">
+              <strong id="checklist-progress-label" style="font-size:1.05rem;color:var(--primary);">۰ از ۰ مورد تکمیل شده</strong>
+              <span id="checklist-readiness-badge" class="team-badge">در حال تکمیل</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-track" style="background:var(--surface-container);height:14px;margin-bottom:var(--space-lg);">
+          <div id="checklist-progress-bar" class="progress-fill" style="width:0%;"></div>
+        </div>
+
+        <div id="checklist-items-container" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: IDEA LAB ==================== -->
+    <section id="view-ideas" class="stack-md hidden-view">
+      <div class="panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">آزمایشگاه ایده و طرح‌بندی شناسنامه اثر</h2>
+            <p class="section-subtitle">ایده‌های پیشنهادی شیوه‌نامه (از جمله موضوعات پیوست ۷) و ایده‌های کاربردی متناسب با نیازهای واقعی مدرسه و منطقه ریگ</p>
+          </div>
+        </div>
+
+        <div class="explorer-toolbar" style="margin-bottom:var(--space-lg);">
+          <div class="field-group">
+            <label class="field-label" for="idea-track-filter">فیلتر بر اساس گرایش</label>
+            <select id="idea-track-filter" class="select-control" onchange="renderIdeas()"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="idea-search">جست‌وجوی موضوع ایده</label>
+            <input id="idea-search" type="search" class="input-control" placeholder="مثلاً: پارکینسون، بومی، کتابخانه، رمزنگاری..." oninput="renderIdeas()">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="idea-only-saved">نمایش ایده‌ها</label>
+            <select id="idea-only-saved" class="select-control" onchange="renderIdeas()">
+              <option value="all">همه ایده‌ها</option>
+              <option value="saved">فقط ایده‌های نشان‌شده من</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tracks-grid" id="ideas-grid"></div>
+      </div>
+
+      <!-- Interactive Brief Builder for Form 1 -->
+      <div class="panel-warm">
+        <h3 style="margin-top:0;">پیش‌نویس‌ساز هوشمند شناسنامه اثر (نمون‌برگ ۱)</h3>
+        <p style="font-size:0.88rem;color:var(--on-surface-variant);">
+          اطلاعات اولیه طرح خود را بنویسید تا یک پیش‌نویس ساختاریافته و استاندارد برای بخش‌های اهداف، ویژگی‌های برجسته و کلمات کلیدی نمون‌برگ ۱ دریافت کنید (ذخیره خودکار در نشست شما).
+        </p>
+
+        <div class="explorer-toolbar" style="background:var(--surface-card);margin-bottom:var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="brief-title">عنوان پیشنهادی اثر</label>
+            <input id="brief-title" type="text" class="input-control" placeholder="مثلاً: سامانه هوشمند پایش مطالعه دانش‌آموزان" oninput="saveBriefDraft()">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="brief-problem">مسئله یا نیاز واقعی که حل می‌کنید</label>
+            <input id="brief-problem" type="text" class="input-control" placeholder="مثلاً: افت تمرکز و نبود برنامه مرور شخصی‌سازی‌شده" oninput="saveBriefDraft()">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="brief-tech">ابزار / زبان برنامه‌نویسی و نقش هوش مصنوعی</label>
+            <input id="brief-tech" type="text" class="input-control" placeholder="مثلاً: Python + Scikit-learn (پیش‌پردازش داده و دسته‌بندی)" oninput="saveBriefDraft()">
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-bottom:var(--space-md);">
+          <button type="button" class="btn btn-primary" onclick="generateBriefPreview()">
+            <i data-lucide="wand-2" style="width:16px;height:16px;" aria-hidden="true"></i>
+            <span>تولید پیش‌نویس نمون‌برگ ۱</span>
+          </button>
+          <button type="button" class="btn btn-outline" onclick="downloadBriefDraft()">
+            <i data-lucide="file-text" style="width:16px;height:16px;" aria-hidden="true"></i>
+            <span>دانلود پیش‌نویس متنی</span>
+          </button>
+        </div>
+
+        <div id="brief-output-box" class="callout-emerald" style="white-space:pre-line;font-size:0.9rem;">
+          برای ساخت پیش‌نویس، سه فیلد بالا را تکمیل کرده و دکمه «تولید پیش‌نویس نمون‌برگ ۱» را بزنید.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: FAQ ==================== -->
+    <section id="view-faq" class="stack-md hidden-view">
+      <div class="panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">پرسش‌های پرتکرار دانش‌آموزان و مربیان</h2>
+            <p class="section-subtitle">پاسخ‌های دقیق بر اساس متن شیوه‌نامه مسابقات کدنویسی و هوش مصنوعی ۱۴۰۵–۱۴۰۶</p>
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-bottom:var(--space-lg);max-width:460px;">
+          <label class="field-label" for="faq-search">جست‌وجو در پرسش‌ها و پاسخ‌ها</label>
+          <input id="faq-search" type="search" class="input-control" placeholder="عبارت مورد نظر را بنویسید (مثلاً: فیلم، خوارزمی، ۷۰ امتیاز، API...)" oninput="renderFaq()">
+        </div>
+
+        <div id="faq-list" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: CONTACT ==================== -->
+    <section id="view-contact" class="stack-md hidden-view">
+      <div class="detail-two-col">
+        <div class="panel stack-md">
+          <div>
+            <div class="mentor-badge">پشتیبانی علمی و اجرایی منطقه ریگ</div>
+            <h2 class="section-title">ارتباط با پژوهش‌سرای دانش‌آموزی جابر ابن حیان منطقه ریگ</h2>
+            <p class="section-subtitle" style="margin-top:0.35rem;">
+              <strong>مهندس الهام خلفی – دبیر پژوهش‌سرای جابر ابن حیان، محور کدنویسی و هوش مصنوعی</strong>
+            </p>
+          </div>
+
+          <div class="callout-box">
+            <strong>مأموریت راهبری محور در منطقه ریگ:</strong> مشاوره انتخاب گرایش متناسب با پایه و توانمندی تیم، برگزاری دوره‌های آمادگی، بازبینی فایل‌های نمون‌برگ ۱ و فیلم ارائه اثر پیش از داوری، و هدایت تیم‌های برگزیده برای مرحله استانی و کشوری.
+          </div>
+
+          <div class="spec-list">
+            <div class="spec-item">
+              <div class="spec-item-label">کانال رسمی پژوهش‌سراها در شاد</div>
+              <div class="spec-item-value" dir="ltr" style="text-align:right;">shad.ir/pajouheshsara</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-item-label">کانال اطلاع‌رسانی مسابقات (شاد و ایتا)</div>
+              <div class="spec-item-value" dir="ltr" style="text-align:right;">@codenevisi</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-item-label">تلفن قطب کشوری کدنویسی و هوش مصنوعی</div>
+              <div class="spec-item-value" dir="ltr" style="text-align:right;">041-35539977</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-warm stack-md">
+          <h3 style="margin:0;">تنظیم پیام درخواست مشاوره برای دبیر محور</h3>
+          <p style="margin:0;font-size:0.86rem;color:var(--on-surface-variant);">
+            مشخصات تیم و سوال خود را وارد کنید تا متن مرتب و کامل آن برای ارسال به دبیر محور در پیام‌رسان شاد یا ایتا آماده و قابل دانلود شود.
+          </p>
+
+          <div class="field-group">
+            <label class="field-label" for="contact-student">نام و نام خانوادگی دانش‌آموز / سرگروه</label>
+            <input id="contact-student" type="text" class="input-control" placeholder="نام و نام خانوادگی">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="contact-school">نام مدرسه و مقطع تحصیلی</label>
+            <input id="contact-school" type="text" class="input-control" placeholder="مثلاً: دبیرستان ... - متوسطه اول / دوم">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="contact-track">گرایش انتخابی</label>
+            <select id="contact-track" class="select-control"></select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="contact-msg">شرح سوال یا ایده پروژه</label>
+            <textarea id="contact-msg" rows="4" class="textarea-control" placeholder="موضوع اثر یا سوال خود درباره ضوابط، نرم‌افزار یا مستندات را بنویسید..."></textarea>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);">
+            <button type="button" class="btn btn-primary" onclick="prepareContactMessage()">
+              <i data-lucide="file-check" style="width:16px;height:16px;" aria-hidden="true"></i>
+              <span>آماده‌سازی متن پیام</span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="downloadContactMessage()">
+              <i data-lucide="download" style="width:16px;height:16px;" aria-hidden="true"></i>
+              <span>دانلود فایل پیام</span>
+            </button>
+          </div>
+
+          <div id="contact-preview-box" class="callout-emerald hidden-view" style="white-space:pre-line;font-size:0.86rem;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <h3 class="footer-title">پژوهش‌سرای دانش‌آموزی جابر ابن حیان منطقه ریگ</h3>
+        <p class="footer-text">درگاه راهنما و پشتیبانی شرکت‌کنندگان نهمین دوره مسابقات کدنویسی و هوش مصنوعی (سال تحصیلی ۱۴۰۵–۱۴۰۶).</p>
+        <p class="footer-text"><strong>مسئول و راهبر علمی:</strong> مهندس الهام خلفی – دبیر پژوهش‌سرای جابر ابن حیان، محور کدنویسی و هوش مصنوعی</p>
+      </div>
+      <div>
+        <h3 class="footer-title">دسترسی سریع به بخش‌ها</h3>
+        <p class="footer-text"><button type="button" class="breadcrumb-link" style="color:var(--primary-container);" onclick="navigateTo('home')">صفحه اصلی و ۴ مقطع تحصیلی</button></p>
+        <p class="footer-text"><button type="button" class="breadcrumb-link" style="color:var(--primary-container);" onclick="navigateTo('registration')">راهنمای ثبت‌نام و نمون‌برگ ۱</button></p>
+        <p class="footer-text"><button type="button" class="breadcrumb-link" style="color:var(--primary-container);" onclick="navigateTo('checklist')">چک‌لیست تعاملی آمادگی</button></p>
+        <p class="footer-text"><button type="button" class="breadcrumb-link" style="color:var(--primary-container);" onclick="navigateTo('contact')">ارتباط با دبیر محور</button></p>
+      </div>
+      <div>
+        <h3 class="footer-title">مرجع رسمی شیوه‌نامه</h3>
+        <p class="footer-text">بخشنامه شماره ۴۰۰/۴۳۳ مورخ ۱۴۰۵/۰۸/۲۶ — هشتمین دوره جشنواره علمی–پژوهشی پژوهش‌سراهای دانش‌آموزی کشور</p>
+        <p class="footer-text">کانال شاد پژوهش‌سراها: shad.ir/pajouheshsara</p>
+        <p class="footer-text">کانال مسابقات کدنویسی و هوش مصنوعی: @codenevisi | تلفن قطب کشوری: ۰۴۱-۳۵۵۳۹۹۷۷</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>پژوهش‌سرای دانش‌آموزی جابر ابن حیان منطقه ریگ | سال تحصیلی ۱۴۰۵–۱۴۰۶</span>
+      <span>مهندس الهام خلفی – دبیر پژوهش‌سرای جابر ابن حیان، محور کدنویسی و هوش مصنوعی</span>
+    </div>
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script>
+    const TRACKS = [
+      {
+        id: 1,
+        appendix: `پیوست ۱`,
+        title: `انجمن علمی، پژوهشی کدنویسی و هوش مصنوعی`,
+        shortSummary: `تشکیل و راهبری انجمن کدنویسی در مدرسه با کانال ایتا/بله و اجرای برنامه‌های ترویجی، تولید محتوا و کارگاه‌های آموزشی.`,
+        stages: [`mid1`],
+        stageLabels: [`دوره اول متوسطه`],
+        teamType: `team_3`,
+        teamLabel: `الزاماً تیم ۳ نفره (دبیر انجمن سرگروه + ۲ دبیر اجرایی؛ ترجیحاً از دو پایه مختلف)`,
+        tools: [`پیام‌رسان ایتا یا بله`, `نشریه، پادکست و فیلم`, `کارگاه و وبینار آموزشی`],
+        finalFormat: `لینک کانال انجمن + مستندات ZIP (Word و PDF)`,
+        intro: `انجمن‌های علمی علاوه بر ایجاد هویت سالم و تاثیرگذار در نوجوانان، فرصت مناسبی برای شناسایی دانش‌آموزان مستعد فراهم کرده و در تسریع ترویج، آموزش و پژوهش حوزه علوم کامپیوتر و کدنویسی بسیار موثرند.`,
+        specificRules: [
+          `راه‌اندازی کانال در پیام‌رسان داخلی ایتا و بله با هماهنگی و مالکیت اصلی مدرسه (مدیر مدرسه و یکی از دبیران حتماً همزمان مدیر اصلی کانال باشند).`,
+          `عضویت تمام دانش‌آموزان مدرسه در سال اول تشکیل انجمن و حفظ اعضای قبلی به همراه عضویت دانش‌آموزان جدید در سال‌های بعد.`,
+          `بارگذاری منظم و به ترتیب زمانی تمام فعالیت‌ها (از اول مهر تا آخر شهریور) شامل تصویر، فیلم، پوستر، گواهی، گزارش چند خطی و فایل.`,
+          `الزام درج ۵ تگ استاندارد در ابتدا یا انتهای پیام‌های کانال: تگ موضوعی (مانند #انگیزشی)، شماره پیام (#G140506_1)، تاریخ (#14050820)، نام انجمن و #قطب_کشوری_کدنویسی_هوش_مصنوعی (@codenevisi). در صورت استفاده ناقص امکان داوری نخواهد بود.`,
+          `اگر همه یا بخشی از محتوای کانال به هر دلیل قابل رویت یا دانلود نباشد، امکان داوری وجود ندارد.`
+        ],
+        form1Guidance: `در توضیحات ۱ نمون‌برگ ۱، لینک کامل کانال انجمن درج شود. آدرس کانال و لینک عضویت قابل کلیک به همراه راهنمای سایر تگ‌های کانال در فایل‌های Word و PDF ارسال گردد.`,
+        deliverables: [
+          `نمون‌برگ ۱ تکمیل‌شده (درج لینک کانال در توضیحات ۱)`,
+          `فایل Word و PDF آدرس و لینک عضویت کلیک‌پذیر کانال انجمن`,
+          `فایل Word و PDF راهنمای تگ‌های استفاده‌شده و تناظر آن با نمون‌برگ ۲`,
+          `پوشه مستندات خاص (گواهی عضویت کانال قطب @codenevisi، گواهی وبینارها، برنامه سالانه و صورتجلسات با مهر مدرسه، گواهی تعداد تیم‌های ثبت‌نامی مدرسه با مهر پژوهش‌سرا)`,
+          `اسکن باکیفیت عکس پرسنلی اعضای گروه با نام‌گذاری «نام و نام خانوادگی»`
+        ],
+        needsStandardVideo: false,
+        rubricCategories: { docs: 1, idea: 4, visual: 19, tech: 13, special: 48, interview: 15 },
+        rubric: [
+          { cat: `مستندات`, item: `ارسال تمام مستندات الزامی (حذف در صورت نقص)`, max: 1 },
+          { cat: `معیارهای کانال`, item: `نظم و انسجام کانال و گزارش هفتگی`, max: 4 },
+          { cat: `معیارهای کانال`, item: `استفاده کامل از هشتگ # برای دسته‌بندی (نقص = عدم داوری)`, max: 3 },
+          { cat: `معیارهای کانال`, item: `تعداد اعضا کانال (هر ۱۰۰ نفر ۱ امتیاز)`, max: 3 },
+          { cat: `معیارهای کانال`, item: `گزارش ماهانه تعداد فعالیت‌ها (#گزارش)`, max: 3 },
+          { cat: `فعالیت ترویجی`, item: `ساخت تیزر و پوستر تبلیغاتی (#ترویج)`, max: 4 },
+          { cat: `فعالیت ترویجی`, item: `پیام‌های مناسبتی و انگیزشی (#انگیزشی)`, max: 3 },
+          { cat: `فعالیت ترویجی`, item: `اخبار علمی کدنویسی از خبرگزاری معتبر (#اخبار)`, max: 3 },
+          { cat: `فعالیت ترویجی`, item: `معرفی کتب، نشریات و مراکز علمی (#منابع)`, max: 3 },
+          { cat: `فعالیت ترویجی`, item: `معرفی گرایش‌های مسابقه (#جشنواره_علمی_پژوهشی)`, max: 3 },
+          { cat: `تولید محتوا`, item: `تهیه فیلم و انیمیشن ساخت یا دوبله (#محتوا_فیلم)`, max: 4 },
+          { cat: `تولید محتوا`, item: `تهیه نشریه دیواری یا الکترونیکی (#محتوا_نشریه)`, max: 4 },
+          { cat: `تولید محتوا`, item: `معرفی دانشمندان و کارآفرینان (#محتوا_مشاهیر)`, max: 3 },
+          { cat: `تولید محتوا`, item: `بروشور و پوستر علمی (#محتوا_پوستر)`, max: 4 },
+          { cat: `تولید محتوا`, item: `پادکست علمی کدنویسی و هوش مصنوعی (#محتوا_پادکست)`, max: 4 },
+          { cat: `آموزشی`, item: `برگزاری سمینار یا وبینار (#وبینار)`, max: 3 },
+          { cat: `آموزشی`, item: `برگزاری کارگاه آموزشی (#کارگاه)`, max: 3 },
+          { cat: `رویداد علمی`, item: `مسابقه، نمایشگاه، پویش و چالش (#مسابقه)`, max: 3 },
+          { cat: `رویداد علمی`, item: `اردو و بازدید علمی (#اردو)`, max: 3 },
+          { cat: `خلاقیت`, item: `فعالیت خلاقانه و نوآوری (#خلاقیت)`, max: 4 },
+          { cat: `مشارکت قطب`, item: `عضویت و بازنشر اطلاعیه‌های قطب کشوری/استانی (#قطب_اطلاعیه)`, max: 6 },
+          { cat: `مشارکت قطب`, item: `شرکت منظم در وبینارهای قطب و درج توضیح (#مشارکت_وبینار)`, max: 6 },
+          { cat: `مشارکت قطب`, item: `برنامه سالانه، صورتجلسات و گزارش مدیر/استاد راهنما`, max: 3 },
+          { cat: `مشارکت قطب`, item: `گواهی تعداد تیم‌های ثبت‌نامی مدرسه (هر ۲ تیم ۱ امتیاز)`, max: 5 },
+          { cat: `مصاحبه و دفاع`, item: `معرفی، مشارکت، قدرت بیان و مدیریت زمان`, max: 3 },
+          { cat: `مصاحبه و دفاع`, item: `ارائه گزارش کار انجمن متناسب با نقش هر عضو`, max: 6 },
+          { cat: `مصاحبه و دفاع`, item: `پاسخ به سوالات عمومی و علمی داوران`, max: 6 }
+        ],
+        ideas: [
+          `پویش هفتگی «معرفی یک الگوریتم ساده در زندگی روزمره» با پادکست ۳ دقیقه‌ای دانش‌آموزان`,
+          `تولید نشریه الکترونیکی ماهانه مدرسه با معرفی مشاهیر فناوری و چالش‌های اسکرچ`,
+          `برگزاری لیگ کدنویسی مدرسه‌ای با همکاری پژوهش‌سرای جابر ابن حیان منطقه ریگ`
+        ]
+      },
+      {
+        id: 2,
+        appendix: `پیوست ۲`,
+        title: `بازی‌سازی با اسکرچ`,
+        shortSummary: `طراحی بازی‌های آموزشی، فکری و فرهنگی با داستان منسجم و حداقل ۳ مرحله در محیط تصویری Scratch.`,
+        stages: [`elem2`, `mid1`],
+        stageLabels: [`دوره دوم ابتدایی`, `دوره اول متوسطه`],
+        teamType: `solo_or_team`,
+        teamLabel: `انفرادی یا تیم ۲ یا ۳ نفره`,
+        tools: [`Scratch دسکتاپ یا تحت وب`, `فایل پروژه .sb3`],
+        finalFormat: `فایل پروژه .sb3 + سناریو PDF + فیلم MP4`,
+        intro: `اسکرچ یک محیط برنامه‌نویسی تصویری است که با هدف آموزش اصول برنامه‌نویسی و ایجاد فرصت برابر برای دانش‌آموزان جهت تقویت تفکر الگوریتمی، خلاقیت و مهارت حل مسئله به عنوان بستر مشترک مسابقه انتخاب شده است.`,
+        specificRules: [
+          `دانش‌آموزان فقط مجاز به استفاده از نرم‌افزار اسکرچ (Scratch) دسکتاپ یا تحت وب هستند.`,
+          `بازی باید دارای داستان (سناریو) هدفمند، متناسب با سن مخاطب و دارای آغاز، مسیر و پایان روشن باشد (عدم ارسال یا نقص سناریو = عدم داوری).`,
+          `طراحی حداقل ۳ مرحله مستقل با هدف مشخص، چالش تازه و سیر تدریجی دشواری؛ نمایش تمام مراحل و مسیر حرکت بازیکن در ابتدای بازی الزامی است.`,
+          `طراحی اختصاصی شخصیت‌ها و پس‌زمینه‌ها (استفاده نکردن از کاراکترهای آماده محیط اسکرچ) و بهره‌گیری از عناصر بومی، آداب و سنن، جاذبه‌های گردشگری یا کتب درسی امتیاز ویژه دارد.`,
+          `گزارش کامل در صورت استفاده از هوش مصنوعی در هر مرحله (یا API) و ارسال فیلم استاندارد ۱۰ تا ۱۵ دقیقه الزامی است.`
+        ],
+        form1Guidance: `در توضیحات ۱، نوآوری‌های ویژه اثر و در توضیحات ۲، توضیح مختصر درباره نحوه طراحی بازی و آنچه به مخاطب نمایش داده می‌شود درج گردد.`,
+        deliverables: [
+          `نمون‌برگ ۱ تکمیل‌شده (نوآوری‌ها در توضیحات ۱ و نحوه طراحی در توضیحات ۲)`,
+          `فایل منبع نهایی پروژه با فرمت .sb3`,
+          `فایل اصلی تمام عناصر و تصاویر طراحی یا ویرایش‌شده توسط اعضا (بدون پس‌زمینه/شفاف)`,
+          `فایل کامل داستان (سناریوی) بازی در قالب PDF`,
+          `فیلم اجرای بازی با مشخصات MP4 H.264 (۷۲۰×۱۲۸۰، ۲۵fps، ۱۰ تا ۱۵ دقیقه، ۶۰–۹۰ مگابایت)`,
+          `گواهی عضویت در انجمن کدنویسی و هوش مصنوعی مدرسه با مهر مدرسه`
+        ],
+        needsStandardVideo: true,
+        rubricCategories: { docs: 14, idea: 11, visual: 26, tech: 22, special: 12, interview: 15 },
+        rubric: [
+          { cat: `مستندات`, item: `ارسال کامل مستندات (حذف در صورت نقص)`, max: 1 },
+          { cat: `مستندات`, item: `فیلم ارائه اثر (معرفی، راه‌اندازی، عملکرد، کدهای خاص)`, max: 5 },
+          { cat: `مستندات`, item: `گواهی عضویت در انجمن علمی پژوهشی مدرسه`, max: 3 },
+          { cat: `مستندات`, item: `فایل کامل داستان (سناریو) در قالب PDF`, max: 5 },
+          { cat: `ایده و خلاقیت`, item: `جدید یا شخصی‌سازی‌شده بودن ایده اثر`, max: 3 },
+          { cat: `ایده و خلاقیت`, item: `جذابیت و کاربردی بودن برای نیاز جامعه و مدرسه`, max: 5 },
+          { cat: `ایده و خلاقیت`, item: `ابتکار و خلاقیت در بخش‌های مختلف اثر`, max: 3 },
+          { cat: `طراحی بصری`, item: `کیفیت تصاویر و استفاده از تصاویر شفاف (Transparency)`, max: 4 },
+          { cat: `طراحی بصری`, item: `طراحی اختصاصی شخصیت‌ها و پس‌زمینه‌ها بدون استفاده از آماده`, max: 5 },
+          { cat: `طراحی بصری`, item: `میزان بومی‌بودن عناصر (جاذبه‌ها، مشاهیر، آداب و کتب درسی)`, max: 5 },
+          { cat: `طراحی بصری`, item: `تناسب رنگ، تم قابل انتخاب و اندازه مناسب نوشتار فارسی`, max: 4 },
+          { cat: `طراحی بصری`, item: `کاربرپسند بودن و چیدمان گویا`, max: 5 },
+          { cat: `طراحی بصری`, item: `تناسب اصوات و قابلیت کنترل بلندی صدا`, max: 3 },
+          { cat: `کدنویسی`, item: `تکنیک‌های بهینه‌سازی کد (Define Block, Clone, Broadcast, Comment)`, max: 5 },
+          { cat: `کدنویسی`, item: `کاهش مصرف حافظه با حلقه‌ها، شرط‌ها و لیست داده (Make a list)`, max: 5 },
+          { cat: `کدنویسی`, item: `اجرای روان و بدون خطا تا انتها`, max: 5 },
+          { cat: `کدنویسی`, item: `مرحله‌ای بودن (حداقل ۳ مرحله استاندارد)`, max: 5 },
+          { cat: `کدنویسی`, item: `ثبت و نمایش امتیاز مثبت و منفی هر مرحله`, max: 2 },
+          { cat: `اختصاصی`, item: `ارزش آموزشی و غنی بودن محتوای اثر`, max: 5 },
+          { cat: `اختصاصی`, item: `سبک بازی‌سازی پویا و بهره‌گیری از منطق هوشمند`, max: 3 },
+          { cat: `اختصاصی`, item: `دسترسی به فایل راهنما در همه بخش‌ها از ابتدای بازی`, max: 4 },
+          { cat: `مصاحبه و دفاع`, item: `معرفی، مشارکت، بیان و مدیریت زمان`, max: 3 },
+          { cat: `مصاحبه و دفاع`, item: `ارائه فنی و کدها توسط هر عضو متناسب با نقش`, max: 6 },
+          { cat: `مصاحبه و دفاع`, item: `پاسخ به سوالات عمومی و علمی داوران`, max: 6 }
+        ],
+        ideas: [
+          `ماجراجویی محیط‌زیستی در سواحل خلیج فارس و بندر ریگ برای آموزش تفکیک پسماند و حفاظت از دریا`,
+          `بازی ۳ مرحله‌ای ریاضی و کسرها با شخصیت‌های بومی و طراحی اختصاصی پس‌زمینه‌ها`,
+          `شبیه‌ساز تعاملی ایمنی دیجیتال و تشخیص پیام‌های فیشینگ برای دانش‌آموزان ابتدایی و متوسطه اول`
+        ]
+      },
+      {
+        id: 3,
+        appendix: `پیوست ۳`,
+        title: `چالش تفکر الگوریتمی`,
+        shortSummary: `رقابت زنده‌ی حل مسائل الگوریتمی در ۳ گام متوالی با زبان‌های Python، C، C++ یا C# بدون اثر از پیش آماده.`,
+        stages: [`mid1`, `high2_theo`, `high2_tech`],
+        stageLabels: [`دوره اول متوسطه`, `دوره دوم متوسطه نظری`, `فنی‌وحرفه‌ای (مجاز شیوه‌نامه)`],
+        teamType: `team_2`,
+        teamLabel: `الزاماً تیم ۲ نفره`,
+        tools: [`Python`, `C`, `C++`, `C#`],
+        finalFormat: `سورس برنامه + فایل خروجی + فایل اجرایی (EXE)`,
+        intro: `در این گرایش، اثر از پیش آماده نمی‌شود و فرآیند رقابت در بازه زمانی داوری در هر مرحله (منطقه‌ای، استانی و کشوری) در قالب ۳ گام متوالی به صورت حضوری یا آنلاین برگزار می‌گردد.`,
+        specificRules: [
+          `فقط زبان‌های برنامه‌نویسی Python، C، C++ و C# برای نوشتن برنامه‌ها مجاز هستند.`,
+          `مسابقه در هر مرحله در ۳ گام متوالی با سوالات چالشی الگوریتمی و زمان پاسخگویی مشخص اجرا می‌شود.`,
+          `ورودی نمونه به صورت فایل به برنامه داده شده و خروجی تولیدشده همراه با سورس برنامه در سامانه آنلاین آپلود می‌شود.`,
+          `تیم‌های برگزیده مرحله منطقه‌ای باید مستندات مورد نیاز را در سامانه «مای‌مدیو» بارگذاری کنند.`,
+          `اگر فایل خروجی یک گام صحیح باشد امتیاز سایر معیارهای کدنویسی همان گام بررسی می‌شود؛ در غیر این صورت تمام امتیازهای همان گام صفر خواهد شد.`
+        ],
+        form1Guidance: `در توضیحات ۱ و ۲ نمون‌برگ ۱، میزان آشنایی و دوره‌های آموزشی اعضای تیم در حوزه برنامه‌نویسی تشریح شود.`,
+        deliverables: [
+          `نمون‌برگ ۱ تکمیل‌شده (سابقه و دوره‌های آموزشی اعضا در توضیحات ۱ و ۲)`,
+          `سورس برنامه ها و منابع نرم‌افزاری استفاده‌شده`,
+          `فایل اجرایی (EXE) برنامه‌ها همراه با مستندات روش حل، فلوچارت یا الگوریتم و فیلم توضیح راه حل`,
+          `گواهی عضویت در انجمن کدنویسی و هوش مصنوعی مدرسه با مهر مدرسه`
+        ],
+        needsStandardVideo: false,
+        rubricCategories: { docs: 4, idea: 0, visual: 0, tech: 24, special: 51, interview: 21 },
+        rubric: [
+          { cat: `مستندات`, item: `عضویت در انجمن علمی پژوهشی مدرسه با مهر`, max: 4 },
+          { cat: `گام ۱ تا ۳ (مجموع ۳ گام × ۳۲ امتیاز)`, item: `فایل خروجی و فایل اجرایی صحیح (۳ × ۸ امتیاز)`, max: 24 },
+          { cat: `گام ۱ تا ۳`, item: `سرعت پاسخگویی رکوردی (۳ × ۵ امتیاز؛ کامل برای اولین تیم پاسخ صحیح)`, max: 15 },
+          { cat: `گام ۱ تا ۳`, item: `تشریح راه حل، الگوریتم یا فلوچارت بصورت فیلم (۳ × ۴ امتیاز)`, max: 12 },
+          { cat: `کیفیت کد (۳ گام)`, item: `خوانایی کد (۳ × ۲ امتیاز)`, max: 6 },
+          { cat: `کیفیت کد (۳ گام)`, item: `داشتن توضیحات (Comment) داخل کد (۳ × ۲ امتیاز)`, max: 6 },
+          { cat: `کیفیت کد (۳ گام)`, item: `عدم وجود خطا، هشدارها و Hint (۳ × ۲ امتیاز)`, max: 6 },
+          { cat: `کیفیت کد (۳ گام)`, item: `کنترل خطاهای برنامه / Exception (۳ × ۲ امتیاز)`, max: 6 },
+          { cat: `دفاع و راستی‌آزمایی`, item: `مصاحبه و آزمون آنلاین راستی‌آزمایی در ۳ گام (۳ × ۷ امتیاز)`, max: 21 }
+        ],
+        ideas: [
+          `تمرین مسائل بهینه‌سازی زمان اجرا (پیچیدگی O(n log n) به جای O(n²)) با ورودی‌های فایلی بزرگ`,
+          `تسلط بر مدیریت استثناها (try/except) و کار با فایل‌های متنی ورودی/خروجی در پایتون و ++C`,
+          `تقسیم نقش تیمی میان دو عضو: تحلیلگر الگوریتم و پیاده‌ساز/تست‌کننده موارد مرزی`
+        ]
+      },
+      {
+        id: 4,
+        appendix: `پیوست ۴`,
+        title: `توسعه نرم‌افزار دسکتاپ`,
+        shortSummary: `طراحی و پیاده‌سازی نرم‌افزارهای کاربردی دسکتاپ با پایگاه داده و رابط کاربری اختصاصی برای حل یک نیاز واقعی.`,
+        stages: [`mid1`, `high2_theo`, `high2_tech`],
+        stageLabels: [`دوره اول متوسطه`, `دوره دوم متوسطه نظری`, `دوره دوم فنی‌وحرفه‌ای و کاردانش`],
+        teamType: `solo_or_team`,
+        teamLabel: `انفرادی یا تیم ۲ یا ۳ نفره`,
+        tools: [`C#`, `Python`, `Java`, `بانک اطلاعاتی`],
+        finalFormat: `سورس کد + بسته نصب/اجرا + نیازسنجی Word/PDF + فیلم MP4`,
+        intro: `این گرایش با هدف پرورش خلاقیت و ارتقای مهارت‌های برنامه‌نویسی در طراحی نرم‌افزارهای کاربردی برای سیستم‌عامل‌های دسکتاپ، تحلیل مسئله، طراحی رابط کاربری، مدیریت داده‌ها و امنیت اطلاعات تعریف شده است.`,
+        specificRules: [
+          `موضوع نرم‌افزار باید پاسخی به یک نیاز واقعی جامعه (آموزشی، علمی، محیط‌زیستی، اقتصادی، خدماتی و...) باشد. ارائه بازی در این گرایش مورد قبول نیست.`,
+          `استفاده از زبان‌های متداول دسکتاپ (#C، Python، Java) و چارچوب‌های مرتبط مجاز است.`,
+          `نوشتن گزارش توجیهی نیازسنجی، مخاطبان هدف، بررسی نمونه‌های مشابه و تحلیل مهندسی نرم‌افزار در قالب Word و PDF الزامی است.`,
+          `اعلام میزان استفاده از کتابخانه‌ها، منابع آماده و ابزارهای هوش مصنوعی و تسلط کامل دانش‌آموزان بر بخش‌های اصلی کد ضروری است.`,
+          `رعایت امنیت داده‌ها (حفاظت از اطلاعات کاربر و مدیریت دسترسی‌ها)، بسته نصب آسان و پایگاه داده استاندارد بررسی می‌شود.`
+        ],
+        form1Guidance: `در توضیحات ۱ نمون‌برگ ۱، توضیح مختصر راجع به نحوه طراحی پروژه و راه‌حل پیشنهادی آورده شود.`,
+        deliverables: [
+          `نمون‌برگ ۱ تکمیل‌شده (توضیح طراحی پروژه در توضیحات ۱)`,
+          `سورس کد برنامه و تمام منابع و کتابخانه‌های خاص به همراه راهنمای نصب`,
+          `فایل نیازسنجی و گزارش علمی و مهندسی نرم‌افزار به صورت Word و PDF`,
+          `بسته نصب آسان و سازگار با محیط هدف به همراه فایل راهنمای داخلی`,
+          `فیلم راهنمای ارائه اثر با مشخصات استاندارد MP4 H.264 (۱۰–۱۵ دقیقه، ۶۰–۹۰ مگابایت)`
+        ],
+        needsStandardVideo: true,
+        rubricCategories: { docs: 15, idea: 12, visual: 28, tech: 30, special: 0, interview: 15 },
+        rubric: [
+          { cat: `مستندات`, item: `ارسال کامل مستندات (حذف در صورت نقص)`, max: 1 },
+          { cat: `مستندات`, item: `فیلم ارائه اثر طبق شرایط اختصاصی`, max: 5 },
+          { cat: `مستندات`, item: `گواهی عضویت در انجمن علمی پژوهشی مدرسه`, max: 3 },
+          { cat: `مستندات`, item: `فایل نیازسنجی و گزارش علمی (۳) + اسناد مهندسی و تحلیل (۳)`, max: 6 },
+          { cat: `ایده و خلاقیت`, item: `ایده جدید یا شخصی‌سازی‌شده`, max: 4 },
+          { cat: `ایده و خلاقیت`, item: `نزدیکی موضوع به نیاز واقعی جامعه`, max: 3 },
+          { cat: `ایده و خلاقیت`, item: `ابتکار و خلاقیت در بخش‌های اثر`, max: 5 },
+          { cat: `طراحی بصری`, item: `رابط کاربری مناسب، زیبا، ساده و کاربرپسند`, max: 5 },
+          { cat: `طراحی بصری`, item: `شخصی‌سازی گرافیکی، تم و فرم‌های برنامه`, max: 8 },
+          { cat: `طراحی بصری`, item: `تعاملی بودن برنامه با کاربر`, max: 5 },
+          { cat: `طراحی بصری`, item: `کنترل ورود داده‌ها و جلوگیری از اطلاعات نامعتبر`, max: 5 },
+          { cat: `طراحی بصری`, item: `داشتن فایل راهنما به صورت لینک در داخل اثر`, max: 5 },
+          { cat: `کدنویسی و داده`, item: `تکنیک‌های بلوک‌بندی، شکستن کدهای طولانی و نام‌گذاری استاندارد`, max: 6 },
+          { cat: `کدنویسی و داده`, item: `داشتن توضیحات (Comment) فارسی یا انگلیسی داخل کد`, max: 5 },
+          { cat: `کدنویسی و داده`, item: `اجرای بدون خطا، بدون هشدار و پیام خطای فارسی مناسب`, max: 5 },
+          { cat: `کدنویسی و داده`, item: `امنیت داده‌ها، حفاظت از اطلاعات و مدیریت دسترسی`, max: 5 },
+          { cat: `کدنویسی و داده`, item: `خروجی صحیح و بسته نصب آسان`, max: 4 },
+          { cat: `کدنویسی و داده`, item: `طراحی استاندارد بانک اطلاعاتی و کنترل افزونگی`, max: 5 },
+          { cat: `مصاحبه و دفاع`, item: `معرفی، مشارکت، بیان و مدیریت زمان`, max: 3 },
+          { cat: `مصاحبه و دفاع`, item: `ارائه فنی و کدها توسط هر عضو متناسب با نقش`, max: 6 },
+          { cat: `مصاحبه و دفاع`, item: `پاسخ به سوالات عمومی و علمی داوران`, max: 6 }
+        ],
+        ideas: [
+          `نرم‌افزار دسکتاپ مدیریت تجهیزات و رزرو آزمایشگاه‌های پژوهش‌سرای جابر ابن حیان با گزارش‌گیری چاپی`,
+          `سامانه حسابداری و مدیریت انبار کسب‌وکارهای بومی و صیادی منطقه ریگ با پایگاه داده محلی رمزنگاری‌شده`,
+          `نرم‌افزار برنامه‌ریزی درسی و تحلیل آزمون‌های دوره‌ای دانش‌آموزان با خروجی نموداری`
+        ]
+      },
+      {
+        id: 5,
+        appendix: `پیوست ۵`,
+        title: `توسعه اپلیکیشن‌های موبایل`,
+        shortSummary: `تولید اپلیکیشن‌های کاربردی اندروید با Android Studio، Flutter، React Native، .NET MAUI یا App Inventor.`,
+        stages: [`mid1`, `high2_theo`, `high2_tech`],
+        stageLabels: [`دوره اول متوسطه`, `دوره دوم متوسطه نظری`, `دوره دوم فنی‌وحرفه‌ای و کاردانش`],
+        teamType: `solo_or_team`,
+        teamLabel: `انفرادی یا تیم ۲ یا ۳ نفره`,
+        tools: [`Android Studio (Kotlin/Java)`, `Flutter (Dart)`, `React Native`, `.NET MAUI (C#)`, `MIT App Inventor`],
+        finalFormat: `فایل خروجی .apk + سورس پروژه ZIP + راهنمای تصویری نصب + فیلم MP4`,
+        intro: `هدف این گرایش آشنایی دانش‌آموزان با فناوری‌های توسعه اپلیکیشن موبایل، رعایت اصول رابط کاربری لمسی، بومی‌سازی راست‌به‌چپ فارسی و ساخت برنامه‌های کاربردی پاسخگو به نیازهای روز جامعه است.`,
+        specificRules: [
+          `برنامه‌ها باید در قالب اپلیکیشن کاربردی (سبک زندگی، سلامت، کشاورزی، تغذیه، کتابخوانی، آموزش و...) باشند؛ ارائه بازی مورد قبول نیست.`,
+          `فایل خروجی نهایی با فرمت .apk و کل پوشه پروژه (سورس کد در ZIP) الزامی است. نیازی به ارسال پوشه‌های حجیم کامپایل مثل build، gradle، node_modules و bin نیست.`,
+          `داشتن فایل راهنمای کامل و دقیق نصب همراه با تصویر الزامی است (ارسال ناقص = عدم داوری).`,
+          `استفاده از حسگرها، ذخیره محلی/ابری، API، اعلان‌ها، چندصفحه‌ای بودن و اعتبارسنجی ورودی‌ها با حداقل مجوزها ارزیابی می‌شود.`,
+          `فیلم ارائه اثر ۱۰ تا ۱۵ دقیقه با فرمت MP4 H.264 و گزارش استفاده از هوش مصنوعی الزامی است.`
+        ],
+        form1Guidance: `در توضیحات ۱ نمون‌برگ ۱، سناریوی کاربری و توضیح مختصر درباره نحوه طراحی اپلیکیشن و آنچه به مخاطب نمایش می‌دهد درج شود.`,
+        deliverables: [
+          `نمون‌برگ ۱ تکمیل‌شده`,
+          `فایل خروجی نهایی اپلیکیشن با فرمت .apk`,
+          `فایل منبع (سورس کد کامل پروژه به صورت ZIP بدون پوشه‌های حجیم gradle/node_modules/build/bin)`,
+          `مستندات فنی، معماری پروژه و نمودارهای طراحی + فایل راهنمای تصویری نصب`,
+          `فیلم استاندارد ارائه اثر (MP4 H.264، ۷۲۰×۱۲۸۰، ۱۰–۱۵ دقیقه، ۶۰–۹۰ مگابایت)`
+        ],
+        needsStandardVideo: true,
+        rubricCategories: { docs: 13, idea: 19, visual: 18, tech: 24, special: 11, interview: 15 },
+        rubric: [
+          { cat: `مستندات`, item: `ارسال کامل مستندات (حذف در صورت نقص)`, max: 1 },
+          { cat: `مستندات`, item: `فیلم ارائه اثر طبق شرایط اختصاصی`, max: 5 },
+          { cat: `مستندات`, item: `گواهی عضویت در انجمن علمی پژوهشی مدرسه`, max: 3 },
+          { cat: `مستندات`, item: `مستندات فنی و نمودارهای طراحی و ساختار پروژه`, max: 4 },
+          { cat: `ایده و کارآفرینی`, item: `وضوح مسئله، مخاطب هدف و منطق راه‌حل`, max: 5 },
+          { cat: `ایده و کارآفرینی`, item: `کاربردی بودن و انگیزه استفاده مجدد`, max: 5 },
+          { cat: `ایده و کارآفرینی`, item: `خلاقیت و نوآوری در قابلیت‌ها و تجربه کاربر`, max: 5 },
+          { cat: `ایده و کارآفرینی`, item: `ارزش افزوده، بازار هدف، مدل درآمدی و ارتقا`, max: 4 },
+          { cat: `طراحی بصری`, item: `زیبایی بصری، هماهنگی رنگ، فونت و آیکون`, max: 5 },
+          { cat: `طراحی بصری`, item: `سهولت استفاده، ناوبری و پیام‌های گویا`, max: 5 },
+          { cat: `طراحی بصری`, item: `انطباق با اصول UI اندروید و اندازه عناصر لمسی`, max: 4 },
+          { cat: `طراحی بصری`, item: `بومی‌سازی فارسی، راست‌به‌چپ، اعداد و تاریخ شمسی`, max: 4 },
+          { cat: `پیاده‌سازی فنی`, item: `ساختار و خوانایی کد/بلوک، نام‌گذاری و توضیحات`, max: 6 },
+          { cat: `پیاده‌سازی فنی`, item: `بهینه‌سازی سرعت اجرا، حجم سورس و مصرف حافظه/باتری`, max: 4 },
+          { cat: `پیاده‌سازی فنی`, item: `معماری و تقسیم منطقی بخش‌ها`, max: 4 },
+          { cat: `پیاده‌سازی فنی`, item: `عمق قابلیت‌های فنی (دیتابیس، API، حسگر/GPS، اعلان)`, max: 6 },
+          { cat: `پیاده‌سازی فنی`, item: `مدیریت داده و امنیت (عدم ذخیره کلید/رمز در کد، حداقل مجوز)`, max: 4 },
+          { cat: `کیفیت و پایداری`, item: `اجرای بدون خطا در شرایط مختلف`, max: 4 },
+          { cat: `کیفیت و پایداری`, item: `پایداری در برابر کرش، چرخش صفحه و قطع شبکه`, max: 4 },
+          { cat: `کیفیت و پایداری`, item: `سازگاری با اندازه‌های مختلف صفحه و نسخه‌های اندروید`, max: 3 },
+          { cat: `مصاحبه و دفاع`, item: `معرفی، مشارکت، بیان و مدیریت زمان`, max: 3 },
+          { cat: `مصاحبه و دفاع`, item: `ارائه فنی و کدها توسط هر عضو متناسب با نقش`, max: 6 },
+          { cat: `مصاحبه و دفاع`, item: `پاسخ به سوالات عمومی و علمی داوران`, max: 6 }
+        ],
+        ideas: [
+          `اپلیکیشن راهنمای کشاورزی و آبیاری هوشمند نخلستان‌ها و مزارع منطقه با تقویم شمسی و هشدار دما`,
+          `اپلیکیشن همراه سلامت و تغذیه دانش‌آموزی با محاسبه شاخص‌ها و برنامه فعالیت بدنی`,
+          `اپلیکیشن کتابخوانی و تبادل کتاب‌های کمک‌درسی میان دانش‌آموزان منطقه ریگ`
+        ]
+      },
+      {
+        id: 6,
+        appendix: `پیوست ۶`,
+        title: `توسعه وب`,
+        shortSummary: `طراحی وب‌اپلیکیشن‌های پویا و واکنش‌گرا با HTML، CSS، JavaScript و یکی از زبان‌های PHP، ASP.Net یا Python بدون سایت‌ساز آماده.`,
+        stages: [`mid1`, `high2_theo`, `high2_tech`],
+        stageLabels: [`دوره اول متوسطه`, `دوره دوم متوسطه نظری`, `دوره دوم فنی‌وحرفه‌ای و کاردانش`],
+        teamType: `solo_or_team`,
+        teamLabel: `انفرادی یا تیم ۲ یا ۳ نفره`,
+        tools: [`HTML5 / CSS3`, `JavaScript`, `PHP`, `ASP.Net`, `Python (Web)`],
+        finalFormat: `سورس کامل وب + دیتابیس و اسکریپت اولیه + راهنمای نصب + فیلم MP4`,
+        intro: `وب‌اپلیکیشن‌ها بستر سریع، مقرون‌به‌صرفه و دسترس‌پذیر در مرورگرها برای ارائه خدمات آموزشی، تجاری و سازمانی هستند. تمرکز این گرایش بر کدنویسی اصیل و شخصی‌سازی‌شده سمت کاربر و سمت سرور به همراه پایگاه داده استاندارد است.`,
+        specificRules: [
+          `استفاده از HTML، CSS و JavaScript در بخش ظاهر و یکی از زبان‌های رایج سمت سرور (PHP، ASP.Net یا Python) الزامی است.`,
+          `استفاده از اسکریپت‌ها و موتورهای تولیدکننده صفحات وب که خروجی آماده ارائه می‌دهند، مجاز نیست.`,
+          `اولویت داوری با آثاری است که کمترین استفاده از کدهای آماده را داشته و بر اساس نیاز پروژه شخصی‌سازی شده‌اند.`,
+          `ارائه فایل بانک‌های اطلاعاتی به همراه اسکریپت ایجاد داده اولیه و راهنمای کامل تصویری نصب الزامی است.`,
+          `ارسال فیلم استاندارد ۱۰ تا ۱۵ دقیقه (MP4 H.264) و گزارش استفاده از هوش مصنوعی در صورت کاربرد الزامی است.`
+        ],
+        form1Guidance: `در توضیحات ۱ نمون‌برگ ۱، توضیح مختصر راجع به نحوه طراحی پروژه و معماری وب‌اپلیکیشن درج شود.`,
+        deliverables: [
+          `نمون‌برگ ۱ تکمیل‌شده`,
+          `سورس برنامه اصلی طراحی‌شده و منابع نرم‌افزاری با راهنمای دقیق نصب`,
+          `فایل بانک اطلاعاتی به همراه اسکریپت ایجاد داده اولیه`,
+          `فایل راهنمای کامل نصب همراه با عکس (عدم ارسال = عدم بررسی)`,
+          `فیلم استاندارد ارائه اثر (MP4 H.264، ۷۲۰×۱۲۸۰، ۱۰–۱۵ دقیقه، ۶۰–۹۰ مگابایت)`
+        ],
+        needsStandardVideo: true,
+        rubricCategories: { docs: 9, idea: 16, visual: 30, tech: 30, special: 0, interview: 15 },
+        rubric: [
+          { cat: `مستندات`, item: `ارسال کامل مستندات (حذف در صورت نقص)`, max: 1 },
+          { cat: `مستندات`, item: `فیلم ارائه اثر طبق شرایط اختصاصی`, max: 5 },
+          { cat: `مستندات`, item: `گواهی عضویت در انجمن علمی پژوهشی مدرسه`, max: 3 },
+          { cat: `ایده و کارآفرینی`, item: `ایده جدید یا شخصی‌سازی‌شده`, max: 3 },
+          { cat: `ایده و کارآفرینی`, item: `نزدیکی موضوع به نیاز واقعی جامعه و جذابیت`, max: 4 },
+          { cat: `ایده و کارآفرینی`, item: `خلاقیت و نوآوری در بخش‌های اثر`, max: 4 },
+          { cat: `ایده و کارآفرینی`, item: `کارآفرینی، تجاری‌سازی یا طرح توسعه آینده`, max: 5 },
+          { cat: `طراحی بصری و UI`, item: `رنگ‌بندی استاندارد و طراحی تم با CSS و HTML`, max: 6 },
+          { cat: `طراحی بصری و UI`, item: `چیدمان صحیح، گروه‌بندی و دسترسی آسان آیتم‌ها`, max: 5 },
+          { cat: `طراحی بصری و UI`, item: `عناصر گرافیکی شخصی‌سازی‌شده و وب‌فونت استاندارد`, max: 5 },
+          { cat: `طراحی بصری و UI`, item: `واکنش‌گرایی و تناسب در مرورگر، موبایل و تبلت`, max: 4 },
+          { cat: `طراحی بصری و UI`, item: `هدایت صحیح کاربر، منوها، نوار وضعیت و راهنمایی Hint`, max: 5 },
+          { cat: `طراحی بصری و UI`, item: `کنترل ورود داده‌های معتبر در فرم‌ها`, max: 5 },
+          { cat: `کدنویسی و دیتابیس`, item: `خوانایی کد، بلوک‌بندی و قواعد نام‌گذاری`, max: 5 },
+          { cat: `کدنویسی و دیتابیس`, item: `توضیحات داخل کد (فارسی یا انگلیسی)`, max: 5 },
+          { cat: `کدنویسی و دیتابیس`, item: `فراخوانی صحیح تمام صفحات وب بدون خطا`, max: 5 },
+          { cat: `کدنویسی و دیتابیس`, item: `کنترل استثناها با پیام‌های خطای مناسب فارسی`, max: 5 },
+          { cat: `کدنویسی و دیتابیس`, item: `طراحی استاندارد بانک اطلاعاتی، بازیابی صحیح و کنترل افزونگی`, max: 10 },
+          { cat: `مصاحبه و دفاع`, item: `معرفی، مشارکت، بیان و مدیریت زمان`, max: 3 },
+          { cat: `مصاحبه و دفاع`, item: `ارائه فنی و کدها توسط هر عضو متناسب با نقش`, max: 6 },
+          { cat: `مصاحبه و دفاع`, item: `پاسخ به سوالات عمومی و علمی داوران`, max: 6 }
+        ],
+        ideas: [
+          `پورتال نمایشگاه و معرفی صنایع‌دستی و محصولات بومی شهرستان و بخش ریگ با پنل ثبت سفارش`,
+          `وب‌اپلیکیشن مدیریت مسابقات و ثبت دستاوردهای علمی دانش‌آموزان مدرسه با پروفایل کاربری`,
+          `سامانه تحت وب نوبت‌دهی هوشمند مشاوره تحصیلی و کارگاه‌های پژوهش‌سرا`
+        ]
+      },
+      {
+        id: 7,
+        appendix: `پیوست ۷`,
+        title: `توسعه نرم‌افزارهای هوش مصنوعی و علوم شناختی`,
+        shortSummary: `پژوهش و پیاده‌سازی سامانه‌های هوشمند با پیش‌پردازش داده، آموزش مدل، ارزیابی علمی و مفاهیم شناختی.`,
+        stages: [`mid1`, `high2_theo`, `high2_tech`],
+        stageLabels: [`دوره اول متوسطه`, `دوره دوم متوسطه نظری`, `دوره دوم فنی‌وحرفه‌ای و کاردانش`],
+        teamType: `solo_or_team`,
+        teamLabel: `انفرادی یا تیم ۲ یا ۳ نفره`,
+        tools: [`Python`, `کتابخانه‌های ML/DL/RL`, `داده و سنجه شناختی`],
+        finalFormat: `سورس کد + دیتاست/مدل + گزارش علمی Word/PDF + فیلم MP4`,
+        intro: `این گرایش در نقطه تلاقی کدنویسی، هوش مصنوعی و علوم شناختی (یادگیری، حافظه، توجه، ادراک و تصمیم‌گیری) طراحی شده تا دانش‌آموزان با آماده‌سازی داده، انتخاب الگوریتم، آموزش و ارزیابی مدل و تفسیر علمی نتایج آشنا شوند.`,
+        specificRules: [
+          `انتخاب زبان برنامه‌نویسی بر عهده دانش‌آموز است و استفاده از کتابخانه‌ها به شرط آشنایی کامل با عملکرد آن‌ها مجاز است.`,
+          `به‌کارگیری و پیاده‌سازی حداقل یک روش یا الگوریتم هوش مصنوعی متناسب با مسئله الزامی است.`,
+          `فرآیند پیش‌پردازش داده‌ها، مدیریت داده‌های خراب/پرت، انتخاب الگوریتم، آموزش، ارزیابی مدل و تحلیل خطاها باید در گزارش علمی (Word و PDF) تشریح شود (عدم ارسال/نقص گزارش = عدم داوری).`,
+          `موضوعات پیشنهادی رسمی: تمایز افراد سالم از مبتلا به پارکینسون؛ پیش‌بینی بهره‌وری تیم‌های کاری کارخانه پوشاک؛ یادگیری تقویتی برای بازی سوپرماریو؛ تحلیل الگوهای یادگیری دانش‌آموزان؛ پیشنهاد مسیر یادگیری؛ شناسایی الگوهای توجه و تمرکز؛ یا موضوع اختیاری پزشکی، صنعتی، طبیعی و مالی.`,
+          `گزارش استفاده از APIهای هوش مصنوعی و ارسال فیلم استاندارد ۱۰ تا ۱۵ دقیقه الزامی است.`
+        ],
+        form1Guidance: `در توضیحات ۱ نمون‌برگ ۱، توضیح مختصر راجع به نحوه طراحی پروژه، روش هوش مصنوعی و داده‌های مورد استفاده آورده شود.`,
+        deliverables: [
+          `نمون‌برگ ۱ تکمیل‌شده`,
+          `سورس کامل برنامه و تمام منابع نرم‌افزاری همراه با راهنمای نصب و اجرا`,
+          `فایل گزارش علمی کامل (نیازسنجی، مبانی نظری، منابع، پیش‌پردازش و تفسیر نتایج) در قالب Word و PDF`,
+          `فیلم استاندارد ارائه اثر (MP4 H.264، ۷۲۰×۱۲۸۰، ۱۰–۱۵ دقیقه، ۶۰–۹۰ مگابایت)`,
+          `گواهی عضویت در انجمن کدنویسی و هوش مصنوعی مدرسه با مهر مدرسه`
+        ],
+        needsStandardVideo: true,
+        rubricCategories: { docs: 16, idea: 12, visual: 8, tech: 19, special: 30, interview: 15 },
+        rubric: [
+          { cat: `مستندات`, item: `ارسال کامل مستندات (حذف در صورت نقص)`, max: 1 },
+          { cat: `مستندات`, item: `فیلم ارائه اثر طبق شرایط اختصاصی`, max: 5 },
+          { cat: `مستندات`, item: `گواهی عضویت در انجمن علمی پژوهشی مدرسه`, max: 3 },
+          { cat: `مستندات`, item: `گزارش علمی جامع، نیازسنجی، مبانی نظری و منابع (نقص = عدم داوری)`, max: 7 },
+          { cat: `ایده و خلاقیت`, item: `ایده جدید یا شخصی‌سازی‌شده مرتبط با نیاز جامعه`, max: 4 },
+          { cat: `ایده و خلاقیت`, item: `خلاقیت و اصالت اثر`, max: 4 },
+          { cat: `ایده و خلاقیت`, item: `قابلیت توسعه و امکان بهره‌برداری عمومی/تجاری`, max: 4 },
+          { cat: `طراحی بصری`, item: `کاربرپسند بودن، بازخورد مناسب و چیدمان ساده`, max: 4 },
+          { cat: `طراحی بصری`, item: `عناصر شخصی‌سازی‌شده، تناسب رنگ و نوشتار فارسی`, max: 4 },
+          { cat: `کدنویسی و داده`, item: `خوانایی کد، بلوک‌بندی، نام‌گذاری و استفاده صحیح از کتابخانه‌ها`, max: 4 },
+          { cat: `کدنویسی و داده`, item: `توضیحات داخل کد (فارسی یا انگلیسی)`, max: 3 },
+          { cat: `کدنویسی و داده`, item: `اجرای بدون خطا و مدیریت استثناها`, max: 4 },
+          { cat: `کدنویسی و داده`, item: `مدیریت منابع سخت‌افزاری، محاسباتی و سرعت اجرا`, max: 4 },
+          { cat: `کدنویسی و داده`, item: `امنیت اطلاعات و حفظ محرمانگی داده‌ها`, max: 4 },
+          { cat: `اختصاصی AI و شناختی`, item: `تناسب روش، الگوریتم و ابزار با ماهیت پروژه`, max: 8 },
+          { cat: `اختصاصی AI و شناختی`, item: `کیفیت داده، مدیریت داده پرت/خراب، پیش‌پردازش یا سنجه شناختی`, max: 8 },
+          { cat: `اختصاصی AI و شناختی`, item: `روش سنجش و ارزیابی مدل (معیارهای عملکرد/شناختی)`, max: 8 },
+          { cat: `اختصاصی AI و شناختی`, item: `تحلیل نتایج، بررسی خطاها و بیان محدودیت‌ها`, max: 6 },
+          { cat: `مصاحبه و دفاع`, item: `معرفی، مشارکت، بیان و مدیریت زمان`, max: 3 },
+          { cat: `مصاحبه و دفاع`, item: `ارائه فنی و کدها توسط هر عضو متناسب با نقش`, max: 6 },
+          { cat: `مصاحبه و دفاع`, item: `پاسخ به سوالات عمومی و علمی داوران`, max: 6 }
+        ],
+        ideas: [
+          `تشخیص اختلال یا تمایز افراد سالم از مبتلا به پارکینسون با تحلیل ویژگی‌های صوتی یا حرکتی (پیشنهاد رسمی شیوه‌نامه)`,
+          `طراحی سامانه هوشمند تحلیل الگوهای توجه، تمرکز و پیشنهاد مسیر یادگیری شخصی‌سازی‌شده برای دانش‌آموزان (پیشنهاد رسمی شیوه‌نامه)`,
+          `آموزش عامل یادگیری تقویتی (Reinforcement Learning) برای عبور از مراحل بازی سوپرماریو (پیشنهاد رسمی شیوه‌نامه)`
+        ]
+      },
+      {
+        id: 8,
+        appendix: `پیوست ۸`,
+        title: `توسعه بازی‌های رایانه‌ای`,
+        shortSummary: `ساخت بازی‌های حرفه‌ای و تعاملی با موتورهای Unity یا Unreal Engine همراه با سناریو، GDD و هوش مصنوعی NPC.`,
+        stages: [`mid1`, `high2_theo`, `high2_tech`],
+        stageLabels: [`دوره اول متوسطه`, `دوره دوم متوسطه نظری`, `دوره دوم فنی‌وحرفه‌ای و کاردانش`],
+        teamType: `solo_or_team`,
+        teamLabel: `انفرادی یا تیم ۲ یا ۳ نفره`,
+        tools: [`Unity Engine`, `Unreal Engine`, `GDD / Tech Doc`],
+        finalFormat: `پروژه بازی + خروجی قابل اجرا + سناریو PDF + GDD PDF + فیلم MP4`,
+        intro: `این گرایش با هدف آشنایی دانش‌آموزان با فرآیند حرفه‌ای تولید بازی شامل مدیریت صحنه، فیزیک، انیمیشن، هوش مصنوعی عامل‌ها (NPC) و اقتصاد دیجیتال در بستر موتورهای تخصصی بازی‌سازی تعریف شده است.`,
+        specificRules: [
+          `استفاده از یکی از دو موتور بازی‌سازی تخصصی Unity یا Unreal Engine به عنوان بستر اصلی توسعه مورد انتظار است.`,
+          `بازی باید در موضوعات آموزشی، فرهنگی یا مهارتی و متناسب با فرهنگ بومی کشور یا منطقه طراحی شود.`,
+          `حداقل ۳ مرحله مستقل با هدف مشخص، ماموریت روشن، تنوع تعامل و سیر تدریجی دشواری لازم است و در ابتدای بازی تمام مراحل و مسیر حرکت نمایش داده شود.`,
+          `ارائه فایل داستان/سناریوی کامل (PDF) و مستندات معماری پروژه (GDD یا Tech Doc شامل فهرست دارایی‌های آماده و سهم تولید اختصاصی تیم) الزامی است.`,
+          `ارسال فیلم استاندارد ۱۰ تا ۱۵ دقیقه (MP4 H.264) و گزارش استفاده از هوش مصنوعی الزامی است.`
+        ],
+        form1Guidance: `در توضیحات ۱ نمون‌برگ ۱، توضیح مختصر راجع به نحوه طراحی پروژه بازی و مکانیک‌های اصلی آن آورده شود.`,
+        deliverables: [
+          `نمون‌برگ ۱ تکمیل‌شده`,
+          `فایل نهایی پروژه بازی (Source) و فایل‌های تصاویر و منابع طراحی‌شده + خروجی قابل اجرا`,
+          `فایل کامل داستان و سناریوی بازی در قالب PDF (نقص = عدم داوری)`,
+          `مستندات معماری پروژه (GDD یا Tech Doc) در قالب PDF`,
+          `فیلم استاندارد ارائه اثر (MP4 H.264، ۷۲۰×۱۲۸۰، ۱۰–۱۵ دقیقه، ۶۰–۹۰ مگابایت)`
+        ],
+        needsStandardVideo: true,
+        rubricCategories: { docs: 15, idea: 12, visual: 15, tech: 30, special: 13, interview: 15 },
+        rubric: [
+          { cat: `مستندات`, item: `ارسال کامل مستندات (حذف در صورت نقص)`, max: 1 },
+          { cat: `مستندات`, item: `فیلم ارائه اثر طبق شرایط اختصاصی`, max: 5 },
+          { cat: `مستندات`, item: `گواهی عضویت در انجمن علمی پژوهشی مدرسه`, max: 3 },
+          { cat: `مستندات`, item: `داستان، سناریو و جهان‌سازی کامل در قالب PDF (نقص = عدم داوری)`, max: 3 },
+          { cat: `مستندات`, item: `مستندات معماری پروژه (GDD / Tech Doc) در قالب PDF`, max: 3 },
+          { cat: `ایده و خلاقیت`, item: `ایده جدید، شخصی‌سازی‌شده و ترکیب خلاقانه قوانین گیم‌پلی`, max: 4 },
+          { cat: `ایده و خلاقیت`, item: `نزدیکی موضوع به نیاز واقعی جامعه`, max: 3 },
+          { cat: `ایده و خلاقیت`, item: `ظرفیت انتشار، تجاری‌سازی و کارآفرینی`, max: 5 },
+          { cat: `طراحی بصری و UX`, item: `رابط کاربری (UI) مناسب و کاربرپسند`, max: 5 },
+          { cat: `طراحی بصری و UX`, item: `جریان بازی، تجربه کاربری (UX) و وضوح قوانین`, max: 5 },
+          { cat: `طراحی بصری و UX`, item: `بهینه‌سازی گرافیک و صدا، تنظیمات رزولوشن، صدا و ویبره`, max: 5 },
+          { cat: `کدنویسی و موتور`, item: `معماری کد، اصول شیءگرایی، ماژولاریتی و نام‌گذاری`, max: 6 },
+          { cat: `کدنویسی و موتور`, item: `بهینه‌سازی منابع (کاهش Draw Call، حافظه، حجم بافت‌ها)`, max: 5 },
+          { cat: `کدنویسی و موتور`, item: `پایداری، عملکرد روان و اجرای بدون باگ و کرش`, max: 5 },
+          { cat: `کدنویسی و موتور`, item: `رفتار هوشمند NPCها (FSM، درخت رفتار، مسیریابی)`, max: 6 },
+          { cat: `کدنویسی و موتور`, item: `سازگاری با پلتفرم‌ها و کنترلر/کیبورد/لمسی`, max: 4 },
+          { cat: `کدنویسی و موتور`, item: `حداقل ۳ مرحله استاندارد با ارتقای سناریویی`, max: 4 },
+          { cat: `اختصاصی بازی`, item: `تقویت مفاهیم درسی یا مهارتی (بازی آموزشی)`, max: 3 },
+          { cat: `اختصاصی بازی`, item: `بهره‌گیری از موضوعات فرهنگی، بومی و ملی`, max: 3 },
+          { cat: `اختصاصی بازی`, item: `داشتن دشمن، موانع و چالش‌های متنوع`, max: 3 },
+          { cat: `اختصاصی بازی`, item: `سیستم ذخیره‌سازی وضعیت و امتیاز بازیکن`, max: 4 },
+          { cat: `مصاحبه و دفاع`, item: `معرفی، مشارکت، بیان و مدیریت زمان`, max: 3 },
+          { cat: `مصاحبه و دفاع`, item: `ارائه فنی و کدها توسط هر عضو متناسب با نقش`, max: 6 },
+          { cat: `مصاحبه و دفاع`, item: `پاسخ به سوالات عمومی و علمی داوران`, max: 6 }
+        ],
+        ideas: [
+          `بازی ۳ بعدی تاریخی و گردشگری با روایت بومی بنادر جنوب ایران در Unity با هوش مصنوعی مسیریابی (NavMesh)`,
+          `بازی معمایی-آموزشی فیزیک و مدارهای الکتریکی با ۳ فصل مجزا و ذخیره پیشرفت بازیکن`,
+          `بازی استراتژیک مدیریت منابع آب و کشاورزی پایدار با چالش‌های فصلی و NPCهای هوشمند`
+        ]
+      },
+      {
+        id: 9,
+        appendix: `پیوست ۹`,
+        title: `دفاع سایبری (فتح پرچم / CTF)`,
+        shortSummary: `رقابت عملی کشف پرچم در ۴ محور امنیت وب، رمزنگاری، پنهان‌نگاری و جرم‌شناسی دیجیتال، و مهندسی معکوس.`,
+        stages: [`mid1`, `high2_theo`, `high2_tech`],
+        stageLabels: [`دوره اول متوسطه`, `دوره دوم متوسطه نظری`, `دوره دوم فنی‌وحرفه‌ای و کاردانش`],
+        teamType: `solo_or_2`,
+        teamLabel: `انفرادی یا تیم ۲ نفره`,
+        tools: [`امنیت وب`, `رمزنگاری`, `جرم‌شناسی دیجیتال و پنهان‌نگاری`, `مهندسی معکوس`],
+        finalFormat: `ثبت پرچم در سامانه + مستندات و فیلم تشریح گام‌به‌گام راهکارها`,
+        intro: `گرایش «فتح پرچم» با هدف آشنایی دانش‌آموزان با مفاهیم پایه امنیت فضای تبادل اطلاعات طراحی شده و همزمان مهارت فنی، دقت، سرعت عمل و همکاری تیمی را در کشف رشته‌های متنی مخفی (پرچم) می‌سنجد.`,
+        specificRules: [
+          `چالش‌ها در ۴ محور متوازن طراحی می‌شوند: امنیت وب، رمزنگاری، پنهان‌نگاری و جرم‌شناسی دیجیتال، و مهندسی معکوس و منطق.`,
+          `چالش‌ها از سطح آسان به دشوار درجه‌بندی شده و ثبت پاسخ در سامانه آنلاین به صورت خودکار امتیاز اولیه را ثبت می‌کند.`,
+          `هرگونه اشتراک‌گذاری غیرمجاز پرچم، حمله یا ایجاد اختلال در زیرساخت مسابقه منجر به حذف قطعی از مسابقه خواهد شد.`,
+          `تیم‌ها باید راهکار گام‌به‌گام، ابزارها و دستورات استفاده‌شده برای کشف پرچم‌ها را در قالب فیلم و مستندات تشریح کنند.`,
+          `تیم‌های منتخب به تشخیص داوران به جلسه دفاع و راستی‌آزمایی دعوت می‌شوند.`
+        ],
+        form1Guidance: `در توضیحات ۱ و ۲ نمون‌برگ ۱، میزان آشنایی و دوره‌های آموزشی اعضای تیم در حوزه امنیت فضای مجازی ذکر شود.`,
+        deliverables: [
+          `نمون‌برگ ۱ تکمیل‌شده (سابقه و دوره‌های امنیت فضای مجازی در توضیحات ۱ و ۲)`,
+          `گواهی عضویت در انجمن کدنویسی و هوش مصنوعی مدرسه با آدرس انجمن و مهر مدرسه`,
+          `فایل و فیلم مستندسازی گام‌به‌گام راهکارها، ابزارها و دستورات کشف پرچم‌ها`,
+          `ارسال مستندات در فایل ZIP با کد ملی سرگروه`
+        ],
+        needsStandardVideo: false,
+        rubricCategories: { docs: 3, idea: 0, visual: 0, tech: 14, special: 76, interview: 7 },
+        rubric: [
+          { cat: `شروط الزامی`, item: `ارسال کامل مستندات (نقص = حذف از مسابقه)`, max: 0 },
+          { cat: `شروط الزامی`, item: `رعایت قوانین و عدم حمله به زیرساخت (تخلف = حذف)`, max: 0 },
+          { cat: `مستندات`, item: `گواهی عضویت در انجمن علمی پژوهشی مدرسه با مهر`, max: 3 },
+          { cat: `عملکرد سامانه`, item: `پاسخ به چالش‌ها و کشف پرچم‌ها (محاسبه خودکار سیستمی)`, max: 75 },
+          { cat: `عملکرد سامانه`, item: `سرعت پاسخگویی رکوردی (کامل برای اولین تیم پاسخ صحیح)`, max: 1 },
+          { cat: `مستندسازی راهکار`, item: `توضیح گام‌به‌گام و منطقی روش حل`, max: 6 },
+          { cat: `مستندسازی راهکار`, item: `معرفی دقیق ابزارها و دستورات`, max: 5 },
+          { cat: `مستندسازی راهکار`, item: `ساختار، نظم، کیفیت نگارش و ارسال فیلم توضیحات`, max: 3 },
+          { cat: `دفاع و راستی‌آزمایی`, item: `مصاحبه و آزمون آنلاین راستی‌آزمایی مهارت تیم`, max: 7 }
+        ],
+        ideas: [
+          `تمرین چالش‌های رمزنگاری کلاسیک و مدرن (Base64، سزار، XOR و تحلیل کلید) با اسکریپت‌های پایتون`,
+          `کارگاه کشف داده‌های پنهان در تصاویر و فراداده فایل‌ها (Steganography & Forensics)`,
+          `تمرین نوشتن گزارش فنی Write-up پس از حل هر چالش به زبان شفاف و ساختارمند`
+        ]
+      }
+    ];
+
+    const FAQS = [
+      {
+        q: `آیا یک تیم می‌تواند همزمان در دو گرایش مختلف شرکت کند؟`,
+        a: `بله. طبق بند «ت» شرایط عمومی مسابقات، هر تیم به شرط ارائه آثار کاملاً متفاوت مجاز به شرکت در بیش از یک گرایش است؛ اما یک اثر مشخص را تنها در یکی از مسابقات هشتمین دوره جشنواره علمی–پژوهشی می‌توان شرکت داد.`
+      },
+      {
+        q: `حداقل امتیاز برای صعود از مرحله استانی به مرحله کشوری چقدر است؟`,
+        a: `در بخش «۵-۲ مرحله استانی» تمامی پیوست‌ها تصریح شده است که تیم‌های منتخب مطابق با سهمیه استان، با کسب حداقل ۷۰ امتیاز و بر اساس نظر هیئت داوران به مرحله کشوری راه می‌یابند.`
+      },
+      {
+        q: `آیا دانش‌آموزان مدارس مختلف یا پایه‌های متفاوت می‌توانند یک تیم بسازند؟`,
+        a: `تمام اعضای تیم باید حتماً از «یک منطقه، یک دوره تحصیلی و یک جنسیت» باشند. در گرایش انجمن علمی پژوهشی (پیوست ۱) تاکید شده است بهتر است اعضای اصلی حداقل از دو پایه تحصیلی متفاوت در دوره اول متوسطه باشند.`
+      },
+      {
+        q: `آیا اثر سال‌های گذشته که رتبه نیاورده قابل ارسال مجدد است؟`,
+        a: `بله، مشروط به اینکه در سنوات قبل رتبه استانی یا کشوری (در جشنواره علمی–پژوهشی یا نوجوان خوارزمی و...) کسب نکرده باشد، اشکالات آن رفع و تکمیل شود، عنوان جدید داشته باشد و سابقه آن در شناسنامه اثر (نمون‌برگ ۱) ذکر گردد.`
+      },
+      {
+        q: `آیا استفاده از ابزارهای هوش مصنوعی یا API در تولید کد و اثر مجاز است؟`,
+        a: `بله، در گرایش‌های طراحی و توسعه (اسکرچ، دسکتاپ، موبایل، وب، هوش مصنوعی، بازی‌های رایانه‌ای) استفاده از ابزارهای هوش مصنوعی مجاز است؛ مشروط بر اینکه نحوه استفاده از آن‌ها در هر مرحله (و در صورت استفاده از API) به صورت کامل گزارش شود و دانش‌آموزان تسلط کامل بر کدها و عملکرد پروژه برای پاسخگویی در دفاع داشته باشند.`
+      },
+      {
+        q: `اگر فیلم ارائه اثر مشخصات فنی ذکرشده را نداشته باشد چه می‌شود؟`,
+        a: `در گرایش‌های ۲، ۴، ۵، ۶، ۷ و ۸ ارسال فیلم با فرمت MP4، کدک H.264، وضوح ۱۲۸۰×۷۲۰ (HD)، نرخ فریم ۲۵، مدت ۱۰ تا ۱۵ دقیقه و حجم ۶۰ تا ۹۰ مگابایت همراه با تصویر کوچک وبکم و معرفی کامل اعضا الزامی است و در صورت ارسال ناقص، امکان داوری وجود نخواهد داشت.`
+      },
+      {
+        q: `آیا می‌توان از سایت‌سازهای آماده در گرایش وب یا کاراکترهای آماده در اسکرچ استفاده کرد؟`,
+        a: `در گرایش توسعه وب، استفاده از اسکریپت‌ها و موتورهای تولیدکننده صفحات وب با خروجی آماده مجاز نیست. در گرایش اسکرچ نیز امتیاز ۵ کامل طراحی بصری متعلق به آثاری است که از شخصیت‌ها و پس‌زمینه‌های پیش‌فرض محیط اسکرچ استفاده نکرده و خودشان طراح شخصیت‌های داستان باشند.`
+      },
+      {
+        q: `عضویت در انجمن علمی مدرسه چه تاثیری در امتیاز دارد؟`,
+        a: `در اغلب گرایش‌ها (پیوست ۲ تا ۹) ارائه گواهی عضویت در انجمن کدنویسی و هوش مصنوعی مدرسه با آدرس انجمن و مهر مدرسه ۳ تا ۴ امتیاز مستقیم در نمون‌برگ ۲ دارد.`
+      }
+    ];
+
+    const UNIVERSAL_CHECKLIST = [
+      { id: `u_team`, text: `هم‌خوانی تمام اعضای تیم از نظر منطقه، دوره تحصیلی و جنسیت و عدم ارسال همزمان یک اثر در مسابقات دیگر` },
+      { id: `u_dress`, text: `رعایت پوشش و شئونات دانش‌آموزی در فیلم و مصاحبه‌ها وفق ماده ۸۵ آیین‌نامه اجرایی مدارس` },
+      { id: `u_form1`, text: `تکمیل دقیق شناسنامه اثر (نمون‌برگ ۱) شامل اهداف، حداقل ۳ ویژگی برجسته، ۵ تا ۸ کلمه کلیدی، توضیحات ۱ تا ۳ و امضاهای مدیر مدرسه، استاد راهنما و مدیر پژوهش‌سرا (هر دو فرمت Word و PDF)` },
+      { id: `u_assoc`, text: `دریافت گواهی عضویت در انجمن کدنویسی و هوش مصنوعی مدرسه با آدرس انجمن و مهر مدرسه` },
+      { id: `u_ai_report`, text: `تهیه گزارش شفاف در صورت استفاده از ابزارهای هوش مصنوعی یا API در ایده‌پردازی و کدنویسی` },
+      { id: `u_zip`, text: `قرار دادن تمام فایل‌ها و مستندات در یک فایل فشرده (ZIP) با نام‌گذاری دقیق «کد ملی سرگروه تیم»` }
+    ];
+
+    const VIDEO_CHECKLIST_ITEM = {
+      id: `u_video`,
+      text: `ضبط فیلم ارائه اثر (صفحه نمایش + وبکم کوچک در گوشه): معرفی تمام اعضا با صدا و تصویر، نحوه راه‌اندازی، عملکرد کامل و توضیح کدهای مهم — MP4 / H.264 / ۱۲۸۰×۷۲۰ / ۲۵fps / ۱۰–۱۵ دقیقه / ۶۰–۹۰ مگابایت`
+    };
+
+    /* App State */
+    let currentView = `home`;
+    let currentTrackId = 2;
+    let currentStageFilter = `all`;
+    let rubricChartInstance = null;
+
+    let appState = {
+      lastView: `home`,
+      lastTrackId: 2,
+      checklistTrackId: 2,
+      checkedItems: {},       // { [trackId]: { [itemId]: true } }
+      rubricScores: {},       // { [trackId]: { [rowIdx]: number } }
+      savedIdeas: [],         // array of idea keys `${trackId}_${idx}`
+      briefDraft: { title: ``, problem: ``, tech: `` }
+    };
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    async function persistState(label) {
+      const chip = document.getElementById(`state-status-text`);
+      if (chip && label) chip.textContent = label;
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Graceful fallback in non-host environments
+        }
+      }
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* Navigation & Breadcrumbs */
+    function navigateTo(view, trackId) {
+      if (typeof trackId === `number`) currentTrackId = trackId;
+      currentView = view;
+      appState.lastView = view;
+      appState.lastTrackId = currentTrackId;
+
+      const views = [`home`, `track`, `registration`, `checklist`, `ideas`, `faq`, `contact`];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle(`hidden-view`, v !== view);
+      });
+
+      document.querySelectorAll(`.nav-btn`).forEach((btn) => {
+        btn.classList.toggle(`is-active`, btn.dataset.nav === view);
+      });
+
+      updateBreadcrumbs();
+
+      if (view === `track`) renderTrackDetail(currentTrackId);
+      if (view === `checklist`) renderChecklist();
+      if (view === `ideas`) renderIdeas();
+      if (view === `faq`) renderFaq();
+
+      window.scrollTo({ top: 0, behavior: `smooth` });
+      persistState(`ذخیره‌سازی فعال`);
+      refreshIcons();
+    }
+
+    function updateBreadcrumbs() {
+      const list = document.getElementById(`breadcrumb-list`);
+      if (!list) return;
+
+      const viewNames = {
+        home: `صفحه اصلی`,
+        track: `گرایش‌های ۹گانه`,
+        registration: `راهنمای ثبت‌نام و داوری`,
+        checklist: `چک‌لیست آمادگی`,
+        ideas: `آزمایشگاه ایده`,
+        faq: `پرسش‌های پرتکرار`,
+        contact: `ارتباط با دبیر محور`
+      };
+
+      let html = `<li><button type="button" class="breadcrumb-link" onclick="navigateTo('home')">خانه</button></li>`;
+      if (currentView !== `home`) {
+        html += `<li aria-hidden="true">/</li>`;
+        if (currentView === `track`) {
+          const track = TRACKS.find((t) => t.id === currentTrackId) || TRACKS[0];
+          html += `<li><button type="button" class="breadcrumb-link" onclick="navigateTo('home')">گرایش‌های ۹گانه</button></li>`;
+          html += `<li aria-hidden="true">/</li>`;
+          html += `<li class="breadcrumb-current">${track.appendix}: ${track.title}</li>`;
+        } else {
+          html += `<li class="breadcrumb-current">${viewNames[currentView] || ``}</li>`;
+        }
+      } else {
+        html += `<li aria-hidden="true">/</li><li class="breadcrumb-current">پورتال جامع مسابقات کدنویسی و هوش مصنوعی</li>`;
+      }
+      list.innerHTML = html;
+    }
+
+    function scrollToExplorer() {
+      const target = document.getElementById(`tracks-explorer-anchor`);
+      if (target) target.scrollIntoView({ behavior: `smooth` });
+    }
+
+    /* Stage Cards & Home Explorer */
+    function selectStageCard(stageKey) {
+      const select = document.getElementById(`stage-select`);
+      if (select) select.value = stageKey;
+      applyStageFilter(stageKey);
+      scrollToExplorer();
+    }
+
+    function applyStageFilter(stageKey) {
+      currentStageFilter = stageKey;
+      const select = document.getElementById(`stage-select`);
+      if (select) select.value = stageKey;
+
+      document.querySelectorAll(`.stage-card`).forEach((card) => {
+        card.classList.toggle(`is-selected`, card.dataset.stageCard === stageKey);
+      });
+      filterTracks();
+    }
+
+    function resetExplorerFilters() {
+      const searchEl = document.getElementById(`search-input`);
+      const stageEl = document.getElementById(`stage-select`);
+      const teamEl = document.getElementById(`team-select`);
+      if (searchEl) searchEl.value = ``;
+      if (stageEl) stageEl.value = `all`;
+      if (teamEl) teamEl.value = `all`;
+      applyStageFilter(`all`);
+    }
+
+    function filterTracks() {
+      const searchEl = document.getElementById(`search-input`);
+      const stageEl = document.getElementById(`stage-select`);
+      const teamEl = document.getElementById(`team-select`);
+      const grid = document.getElementById(`tracks-grid`);
+      const summary = document.getElementById(`explorer-result-summary`);
+      if (!grid) return;
+
+      const q = (searchEl ? searchEl.value : ``).trim().toLowerCase();
+      const stageVal = stageEl ? stageEl.value : `all`;
+      const teamVal = teamEl ? teamEl.value : `all`;
+
+      document.querySelectorAll(`.stage-card`).forEach((card) => {
+        card.classList.toggle(`is-selected`, card.dataset.stageCard === stageVal);
+      });
+
+      const filtered = TRACKS.filter((t) => {
+        const matchStage = stageVal === `all` || t.stages.includes(stageVal);
+        const matchTeam = teamVal === `all` || t.teamType === teamVal;
+        const haystack = [
+          t.title,
+          t.appendix,
+          t.shortSummary,
+          t.teamLabel,
+          t.finalFormat,
+          ...t.stageLabels,
+          ...t.tools,
+          ...t.ideas
+        ].join(` `).toLowerCase();
+        const matchSearch = !q || haystack.includes(q);
+        return matchStage && matchTeam && matchSearch;
+      });
+
+      if (summary) {
+        summary.textContent = filtered.length === TRACKS.length
+          ? `نمایش تمام ۹ گرایش رسمی شیوه‌نامه ۱۴۰۵–۱۴۰۶`
+          : `یافت شد: ${filtered.length} گرایش از ۹ گرایش رسمی`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="panel-warm" style="grid-column: 1 / -1; text-align:center;">
+            <p style="margin:0 0 var(--space-sm) 0;font-weight:700;">گرایشی با این مشخصات یافت نشد.</p>
+            <button type="button" class="btn btn-outline" onclick="resetExplorerFilters()">بازگشت به نمایش همه گرایش‌ها</button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((t) => `
+        <article class="track-card">
+          <div>
+            <div class="track-top-meta">
+              <span class="appendix-badge">${t.appendix}</span>
+              <span class="team-badge">${t.teamLabel.split(`(`)[0].trim()}</span>
+            </div>
+            <h3 class="track-title">${t.title}</h3>
+            <p class="track-summary">${t.shortSummary}</p>
+            <div class="tag-row" style="margin-top:var(--space-sm);">
+              ${t.stageLabels.map((s) => `<span class="tech-tag">${s}</span>`).join(``)}
+            </div>
+            <div class="tag-row" style="margin-top:var(--space-xs);">
+              ${t.tools.slice(0, 3).map((tool) => `<span class="tech-tag" style="background:var(--primary-container);color:var(--on-primary-container);">${tool}</span>`).join(``)}
+            </div>
+          </div>
+          <div class="track-card-footer">
+            <span style="font-size:0.78rem;color:var(--on-surface-variant);font-weight:600;">داوری: ۱۰۰ امتیاز</span>
+            <button type="button" class="btn btn-primary" style="min-height:40px;padding:0.4rem 0.95rem;font-size:0.84rem;" onclick="navigateTo('track', ${t.id})">
+              <span>ورود به صفحه گرایش</span>
+              <i data-lucide="arrow-left" style="width:15px;height:15px;" aria-hidden="true"></i>
+            </button>
+          </div>
+        </article>
+      `).join(``);
+
+      refreshIcons();
+    }
+
+    /* Track Detail Page + Self-Evaluation Calculator */
+    function renderTrackDetail(trackId) {
+      const track = TRACKS.find((t) => t.id === trackId) || TRACKS[0];
+      const switcher = document.getElementById(`track-switcher`);
+      const container = document.getElementById(`track-detail-container`);
+      if (!container) return;
+
+      if (switcher) {
+        switcher.innerHTML = TRACKS.map((t) => `
+          <button type="button" class="switcher-pill ${t.id === track.id ? `is-active` : ``}" onclick="navigateTo('track', ${t.id})">
+            ${t.appendix}: ${t.title}
+          </button>
+        `).join(``);
+      }
+
+      if (!appState.rubricScores[track.id]) {
+        appState.rubricScores[track.id] = {};
+      }
+      const savedScores = appState.rubricScores[track.id];
+
+      const rubricRowsHtml = track.rubric.map((row, idx) => {
+        const val = typeof savedScores[idx] === `number` ? savedScores[idx] : row.max;
+        return `
+          <tr>
+            <td style="font-weight:700;color:var(--secondary);">${row.cat}</td>
+            <td>${row.item}</td>
+            <td class="num-cell">${row.max}</td>
+            <td class="num-cell">
+              ${row.max > 0
+                ? `<label for="score-input-${track.id}-${idx}" style="position:absolute;width:1px;height:1px;overflow:hidden;">امتیاز ${row.item}</label>
+                   <input id="score-input-${track.id}-${idx}" type="number" class="score-input" min="0" max="${row.max}" value="${val}" oninput="updateRubricScore(${track.id}, ${idx}, ${row.max}, this.value)">`
+                : `<span style="font-size:0.78rem;color:var(--error);font-weight:700;">شرط حذف</span>`}
+            </td>
+          </tr>
+        `;
+      }).join(``);
+
+      container.innerHTML = `
+        <div class="panel">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-sm);margin-bottom:var(--space-sm);">
+            <span class="appendix-badge">${track.appendix} شیوه‌نامه ۱۴۰۵–۱۴۰۶</span>
+            <div style="display:flex;flex-wrap:wrap;gap:var(--space-xs);">
+              ${track.stageLabels.map((s) => `<span class="team-badge">${s}</span>`).join(``)}
+            </div>
+          </div>
+          <h2 class="section-title" style="margin-bottom:var(--space-xs);">${track.title}</h2>
+          <p style="margin:0 0 var(--space-md) 0;color:var(--on-surface-variant);">${track.intro}</p>
+
+          <div class="spec-list">
+            <div class="spec-item">
+              <div class="spec-item-label">قالب شرکت مجاز</div>
+              <div class="spec-item-value">${track.teamLabel}</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-item-label">نرم‌افزارها و زبان‌های مجاز</div>
+              <div class="spec-item-value">${track.tools.join(` ، `)}</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-item-label">فرمت خروجی و بسته‌بندی</div>
+              <div class="spec-item-value">${track.finalFormat}</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-item-label">نیاز به فیلم استاندارد ۱۰–۱۵ دقیقه</div>
+              <div class="spec-item-value">${track.needsStandardVideo ? `بله — الزامی (MP4 H.264، ۱۲۸۰×۷۲۰، ۶۰–۹۰ مگابایت)` : `فیلم توضیح راه حل / کانال طبق ضابطه پیوست`}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-two-col">
+          <div class="stack-md">
+            <div class="panel">
+              <h3 style="margin-top:0;">شرایط اختصاصی اثر و ضوابط فنی</h3>
+              <ul style="padding-right:1.25rem;margin:0;">
+                ${track.specificRules.map((r) => `<li style="margin-bottom:0.5rem;">${r}</li>`).join(``)}
+              </ul>
+            </div>
+
+            <div class="panel">
+              <h3 style="margin-top:0;">مستندات الزامی (ارسال در ZIP با کد ملی سرگروه)</h3>
+              <div class="callout-box" style="margin-bottom:var(--space-md);font-size:0.88rem;">
+                <strong>راهنمای تکمیل نمون‌برگ ۱:</strong> ${track.form1Guidance}
+              </div>
+              <ul style="padding-right:1.25rem;margin:0;">
+                ${track.deliverables.map((d) => `<li style="margin-bottom:0.45rem;">${d}</li>`).join(``)}
+              </ul>
+              <div style="margin-top:var(--space-md);">
+                <button type="button" class="btn btn-primary" onclick="openTrackChecklist(${track.id})">
+                  <i data-lucide="check-square" style="width:16px;height:16px;" aria-hidden="true"></i>
+                  <span>بررسی در چک‌لیست تعاملی این گرایش</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-warm">
+              <h3 style="margin-top:0;">ایده‌های پیشنهادی آموزشی این گرایش</h3>
+              <ul style="padding-right:1.25rem;margin:0;">
+                ${track.ideas.map((idea) => `<li style="margin-bottom:0.45rem;">${idea}</li>`).join(``)}
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin-top:0;">جدول بارم‌بندی نمون‌برگ ۲ و خودارزیابی امتیاز</h3>
+            <p style="font-size:0.85rem;color:var(--on-surface-variant);margin-top:0;">
+              امتیاز پیش‌بینی‌شده هر معیار را تغییر دهید تا وضعیت راهیابی به مرحله کشوری (حداقل ۷۰ امتیاز در مرحله استانی) محاسبه شود.
+            </p>
+
+            <div class="score-meter-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);">
+                <span style="font-size:0.88rem;font-weight:600;">مجموع امتیاز خودارزیابی:</span>
+                <span id="track-total-score" style="font-size:1.65rem;font-weight:800;font-family:var(--font-mono);">۱۰۰ / ۱۰۰</span>
+              </div>
+              <div class="progress-track">
+                <div id="track-score-bar" class="progress-fill" style="width:100%;"></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);font-size:0.82rem;">
+                <span id="track-score-status">کسب حداقل ۷۰ امتیاز مرحله استانی محقق شده است</span>
+                <button type="button" class="btn btn-secondary-light" style="min-height:34px;padding:0.2rem 0.7rem;font-size:0.78rem;" onclick="resetTrackRubric(${track.id})">حداکثر امتیاز</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>دسته</th>
+                    <th>معیار ارزیابی</th>
+                    <th style="text-align:center;">سقف</th>
+                    <th style="text-align:center;">تخمین</th>
+                  </tr>
+                </thead>
+                <tbody>${rubricRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      recalculateTrackTotal(track.id);
+      refreshIcons();
+    }
+
+    function updateRubricScore(trackId, rowIdx, maxVal, rawVal) {
+      let num = parseInt(rawVal, 10);
+      if (Number.isNaN(num) || num < 0) num = 0;
+      if (num > maxVal) num = maxVal;
+      if (!appState.rubricScores[trackId]) appState.rubricScores[trackId] = {};
+      appState.rubricScores[trackId][rowIdx] = num;
+      recalculateTrackTotal(trackId);
+      persistState(`امتیاز خودارزیابی ذخیره شد`);
+    }
+
+    function resetTrackRubric(trackId) {
+      const track = TRACKS.find((t) => t.id === trackId);
+      if (!track) return;
+      appState.rubricScores[trackId] = {};
+      track.rubric.forEach((row, idx) => {
+        appState.rubricScores[trackId][idx] = row.max;
+        const inp = document.getElementById(`score-input-${trackId}-${idx}`);
+        if (inp) inp.value = row.max;
+      });
+      recalculateTrackTotal(trackId);
+      persistState(`امتیازها بازنشانی شد`);
+    }
+
+    function recalculateTrackTotal(trackId) {
+      const track = TRACKS.find((t) => t.id === trackId);
+      if (!track) return;
+      const saved = appState.rubricScores[trackId] || {};
+      let sum = 0;
+      track.rubric.forEach((row, idx) => {
+        const val = typeof saved[idx] === `number` ? saved[idx] : row.max;
+        sum += val;
+      });
+
+      const totalEl = document.getElementById(`track-total-score`);
+      const barEl = document.getElementById(`track-score-bar`);
+      const statusEl = document.getElementById(`track-score-status`);
+      if (totalEl) totalEl.textContent = `${sum} / 100`;
+      if (barEl) barEl.style.width = `${Math.min(100, sum)}%`;
+      if (statusEl) {
+        statusEl.textContent = sum >= 70
+          ? `عالی — حد نصاب ۷۰ امتیاز مرحله استانی برای صعود به کشوری تامین شده است.`
+          : `نیازمند تقویت — تا حد نصاب ۷۰ امتیاز مرحله استانی ${70 - sum} امتیاز فاصله دارید.`;
+      }
+    }
+
+    function openTrackChecklist(trackId) {
+      appState.checklistTrackId = trackId;
+      navigateTo(`checklist`);
+    }
+
+    /* Interactive Checklist */
+    function getChecklistItemsForTrack(track) {
+      const items = [...UNIVERSAL_CHECKLIST];
+      if (track.needsStandardVideo) {
+        items.push(VIDEO_CHECKLIST_ITEM);
+      }
+      track.deliverables.forEach((d, idx) => {
+        items.push({ id: `t_${track.id}_d_${idx}`, text: `مستند اختصاصی ${track.appendix}: ${d}` });
+      });
+      track.specificRules.slice(0, 3).forEach((r, idx) => {
+        items.push({ id: `t_${track.id}_r_${idx}`, text: `ضابطه فنی: ${r}` });
+      });
+      return items;
+    }
+
+    function changeChecklistTrack(val) {
+      appState.checklistTrackId = parseInt(val, 10) || 2;
+      renderChecklist();
+      persistState(`گرایش چک‌لیست ذخیره شد`);
+    }
+
+    function renderChecklist() {
+      const select = document.getElementById(`checklist-track-select`);
+      const container = document.getElementById(`checklist-items-container`);
+      if (!select || !container) return;
+
+      if (select.options.length === 0) {
+        select.innerHTML = TRACKS.map((t) => `<option value="${t.id}">${t.appendix} — ${t.title}</option>`).join(``);
+      }
+      select.value = String(appState.checklistTrackId || 2);
+
+      const track = TRACKS.find((t) => t.id === appState.checklistTrackId) || TRACKS[1];
+      const items = getChecklistItemsForTrack(track);
+      const checkedMap = appState.checkedItems[track.id] || {};
+
+      container.innerHTML = items.map((item) => {
+        const isChecked = Boolean(checkedMap[item.id]);
+        return `
+          <label class="checklist-item ${isChecked ? `is-checked` : ``}" for="chk-${track.id}-${item.id}">
+            <input type="checkbox" class="checklist-checkbox" id="chk-${track.id}-${item.id}" ${isChecked ? `checked` : ``} onchange="toggleChecklistItem(${track.id}, '${item.id}', this.checked)">
+            <span style="font-size:0.92rem;font-weight:${isChecked ? `700` : `500`};">${item.text}</span>
+          </label>
+        `;
+      }).join(``);
+
+      updateChecklistProgress(track, items);
+    }
+
+    function toggleChecklistItem(trackId, itemId, isChecked) {
+      if (!appState.checkedItems[trackId]) appState.checkedItems[trackId] = {};
+      appState.checkedItems[trackId][itemId] = isChecked;
+      renderChecklist();
+      persistState(`پیشرفت چک‌لیست ذخیره شد`);
+    }
+
+    function updateChecklistProgress(track, items) {
+      const checkedMap = appState.checkedItems[track.id] || {};
+      const doneCount = items.filter((it) => Boolean(checkedMap[it.id])).length;
+      const total = items.length;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+      const label = document.getElementById(`checklist-progress-label`);
+      const badge = document.getElementById(`checklist-readiness-badge`);
+      const bar = document.getElementById(`checklist-progress-bar`);
+
+      if (label) label.textContent = `${doneCount} از ${total} مورد تکمیل شده (${pct}%)`;
+      if (bar) bar.style.width = `${pct}%`;
+      if (badge) {
+        badge.textContent = pct === 100 ? `آماده ارسال نهایی ZIP` : pct >= 60 ? `نزدیک به آمادگی` : `در حال تکمیل`;
+      }
+    }
+
+    function resetChecklistForTrack(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.innerHTML = `<span>برای تایید پاک‌سازی دوباره کلیک کنید</span>`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="trash-2" style="width:16px;height:16px;" aria-hidden="true"></i><span>بازنشانی چک‌لیست</span>`;
+            refreshIcons();
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="trash-2" style="width:16px;height:16px;" aria-hidden="true"></i><span>بازنشانی چک‌لیست</span>`;
+      appState.checkedItems[appState.checklistTrackId] = {};
+      renderChecklist();
+      persistState(`چک‌لیست بازنشانی شد`);
+      refreshIcons();
+    }
+
+    function exportChecklistReport() {
+      const track = TRACKS.find((t) => t.id === appState.checklistTrackId) || TRACKS[1];
+      const items = getChecklistItemsForTrack(track);
+      const checkedMap = appState.checkedItems[track.id] || {};
+      const lines = [
+        `گزارش چک‌لیست آمادگی اثر — پژوهش‌سرای دانش‌آموزی جابر ابن حیان منطقه ریگ`,
+        `دبیر محور: مهندس الهام خلفی – دبیر پژوهش‌سرای جابر ابن حیان، محور کدنویسی و هوش مصنوعی`,
+        `گرایش: ${track.appendix} — ${track.title}`,
+        `----------------------------------------------------`,
+        ...items.map((it, idx) => `${idx + 1}. [${checkedMap[it.id] ? `تکمیل` : `ناقص`}] ${it.text}`)
+      ];
+      triggerTextDownload(lines.join(`\n`), `checklist-${track.id}.txt`);
+    }
+
+    /* Idea Lab & Form 1 Brief Builder */
+    function renderIdeas() {
+      const filterEl = document.getElementById(`idea-track-filter`);
+      const searchEl = document.getElementById(`idea-search`);
+      const onlySavedEl = document.getElementById(`idea-only-saved`);
+      const grid = document.getElementById(`ideas-grid`);
+      if (!grid || !filterEl) return;
+
+      if (filterEl.options.length === 0) {
+        filterEl.innerHTML = `<option value="all">همه گرایش‌ها</option>` +
+          TRACKS.map((t) => `<option value="${t.id}">${t.appendix}: ${t.title}</option>`).join(``);
+      }
+
+      const trackFilter = filterEl.value;
+      const q = (searchEl ? searchEl.value : ``).trim().toLowerCase();
+      const onlySaved = onlySavedEl && onlySavedEl.value === `saved`;
+
+      const cards = [];
+      TRACKS.forEach((t) => {
+        if (trackFilter !== `all` && String(t.id) !== trackFilter) return;
+        t.ideas.forEach((ideaText, idx) => {
+          const key = `${t.id}_${idx}`;
+          const isSaved = appState.savedIdeas.includes(key);
+          if (onlySaved && !isSaved) return;
+          if (q && !`${t.title} ${ideaText}`.toLowerCase().includes(q)) return;
+
+          cards.push(`
+            <article class="track-card">
+              <div>
+                <div class="track-top-meta">
+                  <span class="appendix-badge">${t.appendix}: ${t.title}</span>
+                  <button type="button" class="switcher-pill ${isSaved ? `is-active` : ``}" onclick="toggleSaveIdea('${key}')">
+                    ${isSaved ? `نشان‌شده` : `نشان‌کردن ایده`}
+                  </button>
+                </div>
+                <p style="margin:var(--space-md) 0 0 0;font-weight:700;color:var(--on-surface);">${ideaText}</p>
+              </div>
+              <div class="track-card-footer">
+                <span style="font-size:0.78rem;color:var(--on-surface-variant);">${t.tools.slice(0, 2).join(` / `)}</span>
+                <button type="button" class="btn btn-outline" style="min-height:38px;padding:0.35rem 0.85rem;font-size:0.8rem;" onclick="useIdeaInBrief('${t.title}', '${ideaText.replace(/'/g, ``)}')">
+                  <span>انتقال به پیش‌نویس‌ساز</span>
+                </button>
+              </div>
+            </article>
+          `);
+        });
+      });
+
+      grid.innerHTML = cards.length > 0
+        ? cards.join(``)
+        : `<div class="panel-warm" style="grid-column:1 / -1;text-align:center;">ایده‌ای با این فیلتر یافت نشد.</div>`;
+    }
+
+    function toggleSaveIdea(key) {
+      const idx = appState.savedIdeas.indexOf(key);
+      if (idx >= 0) {
+        appState.savedIdeas.splice(idx, 1);
+      } else {
+        appState.savedIdeas.push(key);
+      }
+      renderIdeas();
+      persistState(`ایده‌های منتخب ذخیره شد`);
+    }
+
+    function useIdeaInBrief(trackTitle, ideaText) {
+      const titleEl = document.getElementById(`brief-title`);
+      const probEl = document.getElementById(`brief-problem`);
+      if (titleEl) titleEl.value = ideaText;
+      if (probEl) probEl.value = `پاسخ به نیاز آموزشی و کاربردی در گرایش ${trackTitle}`;
+      saveBriefDraft();
+      generateBriefPreview();
+      if (titleEl) titleEl.scrollIntoView({ behavior: `smooth` });
+    }
+
+    function saveBriefDraft() {
+      const titleEl = document.getElementById(`brief-title`);
+      const probEl = document.getElementById(`brief-problem`);
+      const techEl = document.getElementById(`brief-tech`);
+      appState.briefDraft = {
+        title: titleEl ? titleEl.value : ``,
+        problem: probEl ? probEl.value : ``,
+        tech: techEl ? techEl.value : ``
+      };
+      persistState(`پیش‌نویس ذخیره شد`);
+    }
+
+    function buildBriefText() {
+      const title = (document.getElementById(`brief-title`)?.value || ``).trim() || `[عنوان اثر مشخص نشده]`;
+      const prob = (document.getElementById(`brief-problem`)?.value || ``).trim() || `[مسئله و نیاز مشخص نشده]`;
+      const tech = (document.getElementById(`brief-tech`)?.value || ``).trim() || `[زبان و ابزار مشخص نشده]`;
+
+      return [
+        `پیش‌نویس شناسنامه اثر (نمون‌برگ ۱) — پژوهش‌سرای جابر ابن حیان منطقه ریگ`,
+        `عنوان اثر: ${title}`,
+        `اهداف پروژه: طراحی و پیاده‌سازی یک راهکار فناورانه و بومی جهت حل «${prob}» با رویکرد علمی و قابل ارزیابی.`,
+        `ویژگی‌های برجسته اثر (حداقل ۳ مورد):`,
+        `۱. تمرکز مستقیم بر نیاز واقعی جامعه و دانش‌آموزان (${prob}).`,
+        `۲. پیاده‌سازی ساختاریافته با استفاده از ${tech} همراه با مدیریت خطا و رابط کاربری فارسی.`,
+        `۳. دارای مستندات مهندسی، گزارش شفاف استفاده از هوش مصنوعی و فیلم ارائه استاندارد.`,
+        `کلمات کلیدی پیشنهادی (۵ تا ۸ کلمه): کدنویسی دانش‌آموزی، هوش مصنوعی، پژوهش‌سرای جابر ابن حیان، منطقه ریگ، ${tech.split(` `)[0] || `نرم‌افزار`}، تفکر الگوریتمی.`
+      ].join(`\n`);
+    }
+
+    function generateBriefPreview() {
+      const box = document.getElementById(`brief-output-box`);
+      if (box) box.textContent = buildBriefText();
+    }
+
+    function downloadBriefDraft() {
+      triggerTextDownload(buildBriefText(), `shenasnameh-draft.txt`);
+    }
+
+    /* FAQ */
+    function renderFaq() {
+      const list = document.getElementById(`faq-list`);
+      const searchEl = document.getElementById(`faq-search`);
+      if (!list) return;
+
+      const q = (searchEl ? searchEl.value : ``).trim().toLowerCase();
+      const filtered = FAQS.filter((item) => !q || `${item.q} ${item.a}`.toLowerCase().includes(q));
+
+      list.innerHTML = filtered.length > 0
+        ? filtered.map((item, idx) => `
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" onclick="toggleFaq(${idx}, this)">
+              <span>${item.q}</span>
+              <i data-lucide="chevron-down" style="width:18px;height:18px;flex-shrink:0;" aria-hidden="true"></i>
+            </button>
+            <div id="faq-ans-${idx}" class="faq-answer hidden-view">${item.a}</div>
+          </div>
+        `).join(``)
+        : `<div class="panel-warm">پرسشی مطابق با جست‌وجوی شما یافت نشد.</div>`;
+
+      refreshIcons();
+    }
+
+    function toggleFaq(idx, btn) {
+      const ans = document.getElementById(`faq-ans-${idx}`);
+      if (!ans || !btn) return;
+      const isHidden = ans.classList.contains(`hidden-view`);
+      ans.classList.toggle(`hidden-view`, !isHidden);
+      btn.setAttribute(`aria-expanded`, String(isHidden));
+    }
+
+    /* Contact Helper */
+    function populateContactTracks() {
+      const sel = document.getElementById(`contact-track`);
+      if (!sel || sel.options.length > 0) return;
+      sel.innerHTML = TRACKS.map((t) => `<option value="${t.appendix} — ${t.title}">${t.appendix}: ${t.title}</option>`).join(``);
+    }
+
+    function buildContactText() {
+      const student = (document.getElementById(`contact-student`)?.value || ``).trim() || `دانش‌آموز پژوهش‌سرا`;
+      const school = (document.getElementById(`contact-school`)?.value || ``).trim() || `منطقه ریگ`;
+      const track = document.getElementById(`contact-track`)?.value || `کدنویسی و هوش مصنوعی`;
+      const msg = (document.getElementById(`contact-msg`)?.value || ``).trim() || `درخواست راهنمایی جهت انتخاب موضوع و بررسی مدارک اثر.`;
+
+      return [
+        `سلام و احترام خدمت مهندس الهام خلفی – دبیر پژوهش‌سرای جابر ابن حیان، محور کدنویسی و هوش مصنوعی`,
+        `نام دانش‌آموز/سرگروه: ${student}`,
+        `مدرسه و مقطع: ${school}`,
+        `گرایش انتخابی: ${track}`,
+        `شرح پرسش / موضوع:`,
+        `${msg}`
+      ].join(`\n`);
+    }
+
+    function prepareContactMessage() {
+      const box = document.getElementById(`contact-preview-box`);
+      if (!box) return;
+      box.textContent = buildContactText();
+      box.classList.remove(`hidden-view`);
+    }
+
+    function downloadContactMessage() {
+      triggerTextDownload(buildContactText(), `message-elham-khalafi.txt`);
+    }
+
+    function triggerTextDownload(content, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement(`a`);
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    /* Chart.js Rubric Comparison */
+    function renderRubricChart() {
+      const canvas = document.getElementById(`rubric-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      if (rubricChartInstance) {
+        rubricChartInstance.destroy();
+      }
+
+      const labels = TRACKS.map((t) => `${t.appendix}: ${t.title}`);
+      const c1 = getCssToken(`--data-1`) || `#bf4410`;
+      const c2 = getCssToken(`--data-2`) || `#1d6356`;
+      const c3 = getCssToken(`--data-3`) || `#8f6524`;
+      const c4 = getCssToken(`--data-4`) || `#5c4033`;
+      const c5 = getCssToken(`--data-5`) || `#d96b27`;
+      const c6 = getCssToken(`--data-6`) || `#7c2808`;
+      const fontColor = getCssToken(`--on-surface`) || `#2b1810`;
+
+      Chart.defaults.font.family = `Vazirmatn, sans-serif`;
+      Chart.defaults.color = fontColor;
+
+      rubricChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [
+            { label: `مستندات`, data: TRACKS.map((t) => t.rubricCategories.docs), backgroundColor: c3 },
+            { label: `ایده و خلاقیت`, data: TRACKS.map((t) => t.rubricCategories.idea), backgroundColor: c5 },
+            { label: `طراحی بصری و UI/UX`, data: TRACKS.map((t) => t.rubricCategories.visual), backgroundColor: c2 },
+            { label: `کدنویسی و فنی`, data: TRACKS.map((t) => t.rubricCategories.tech), backgroundColor: c1 },
+            { label: `اختصاصی / عملکرد چالش`, data: TRACKS.map((t) => t.rubricCategories.special), backgroundColor: c6 },
+            { label: `مصاحبه و راستی‌آزمایی`, data: TRACKS.map((t) => t.rubricCategories.interview), backgroundColor: c4 }
+          ]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, max: 100, title: { display: true, text: `امتیاز کل (از ۱۰۰)` } },
+            y: { stacked: true }
+          },
+          plugins: {
+            legend: { position: `bottom` },
+            tooltip: { rtl: true }
+          }
+        }
+      });
+    }
+
+    /* Startup & State Hydration */
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              ...appState,
+              ...saved,
+              checkedItems: saved.checkedItems || {},
+              rubricScores: saved.rubricScores || {},
+              savedIdeas: Array.isArray(saved.savedIdeas) ? saved.savedIdeas : [],
+              briefDraft: saved.briefDraft || { title: ``, problem: ``, tech: `` }
+            };
+            if (typeof appState.lastTrackId === `number`) currentTrackId = appState.lastTrackId;
+          }
+        } catch (err) {
+          // Continue with clean default state
+        }
+      }
+
+      const titleEl = document.getElementById(`brief-title`);
+      const probEl = document.getElementById(`brief-problem`);
+      const techEl = document.getElementById(`brief-tech`);
+      if (titleEl && appState.briefDraft.title) titleEl.value = appState.briefDraft.title;
+      if (probEl && appState.briefDraft.problem) probEl.value = appState.briefDraft.problem;
+      if (techEl && appState.briefDraft.tech) techEl.value = appState.briefDraft.tech;
+
+      populateContactTracks();
+      filterTracks();
+      renderRubricChart();
+      renderChecklist();
+      renderIdeas();
+      renderFaq();
+      updateBreadcrumbs();
+      refreshIcons();
+
+      if (appState.lastView && appState.lastView !== `home`) {
+        navigateTo(appState.lastView, appState.lastTrackId);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
