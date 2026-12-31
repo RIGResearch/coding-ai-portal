@@ -16,54 +16,54 @@
       color-scheme: light;
 
       /* Page and warm cream / nescafe / chocolate surfaces */
-      --background: #fbf6ee;
-      --surface-container-low: #f4eadb;
-      --surface-container: #ebdcc7;
-      --surface-container-high: #e1ccb0;
-      --surface-card: #fffaf3;
+      --background: #fffaf0;
+      --surface-container-low: #f5efd9;
+      --surface-container: #e8e4c9;
+      --surface-container-high: #d7e5c7;
+      --surface-card: #fffdf5;
 
       /* Deep chocolate & caramel ink */
-      --on-surface: #2b1810;
-      --on-surface-variant: #5c4033;
-      --on-dark-surface: #fcf5ea;
-      --on-dark-muted: #e5d2bc;
+      --on-surface: #102b24;
+      --on-surface-variant: #345448;
+      --on-dark-surface: #fff9e9;
+      --on-dark-muted: #dce8d3;
 
       /* Borders & rules */
-      --outline: #9b7a5f;
-      --outline-variant: #dfd0bc;
-      --outline-warm: #d49d7a;
+      --outline: #688875;
+      --outline-variant: #d5dfc9;
+      --outline-warm: #d9a06f;
 
       /* Vibrant orange, terracotta & caramel accents (WCAG AA compliant) */
-      --primary: #bf4410;
-      --primary-hover: #a1370b;
-      --primary-bright: #e8631c;
-      --on-primary: #ffffff;
-      --primary-container: #fce9dc;
-      --on-primary-container: #7c2808;
-      --secondary: #7b4f2c;
-      --secondary-container: #f0e1cf;
-      --tertiary: #1d6356;
-      --tertiary-container: #e1efe9;
-      --on-tertiary-container: #13473d;
-      --tertiary-border: #b5d6c9;
+      --primary: #08733f;
+      --primary-hover: #055a32;
+      --primary-bright: #75c94f;
+      --on-primary: #fffdf4;
+      --primary-container: #e2f1d8;
+      --on-primary-container: #124a2d;
+      --secondary: #173c59;
+      --secondary-container: #e2eaf0;
+      --tertiary: #248b50;
+      --tertiary-container: #e5f3df;
+      --on-tertiary-container: #174b31;
+      --tertiary-border: #b9d8b8;
       --error: #b82929;
       --error-container: #fdeaea;
       --on-error: #ffffff;
 
       /* Semantic tokens */
-      --positive: #1d6356;
-      --warning: #9a5b0c;
-      --warning-container: #fdf0d8;
-      --focus: #bf4410;
+      --positive: #16834b;
+      --warning: #b96525;
+      --warning-container: #fff0dc;
+      --focus: #d97732;
 
       /* Data series */
-      --data-1: #bf4410;
-      --data-2: #1d6356;
-      --data-3: #8f6524;
-      --data-4: #5c4033;
-      --data-5: #d96b27;
-      --data-6: #7c2808;
-      --data-context: #a39384;
+      --data-1: #d97732;
+      --data-2: #16834b;
+      --data-3: #173c59;
+      --data-4: #345448;
+      --data-5: #75c94f;
+      --data-6: #075b35;
+      --data-context: #9aab98;
 
       /* Typography */
       --font-headline: 'Vazirmatn', 'Cormorant Garamond', sans-serif;
@@ -86,14 +86,14 @@
       --rounded-full: 9999px;
 
       /* Gradients & Shadows */
-      --hero-gradient: linear-gradient(135deg, #2b1810 0%, #4b2819 48%, #7a3316 82%, #9d3e14 100%);
-      --accent-gradient: linear-gradient(135deg, #bf4410 0%, #e8631c 100%);
-      --warm-card-gradient: linear-gradient(180deg, #fffaf3 0%, #f4eadb 100%);
-      --chocolate-card-gradient: linear-gradient(145deg, #3b2218 0%, #5c3525 100%);
-      --brass-gradient: linear-gradient(90deg, #dfd0bc, #a6783d, #dfd0bc);
-      --soft-shadow: 0 4px 18px rgb(43 24 16 / 0.06);
-      --soft-shadow-raised: 0 12px 30px rgb(43 24 16 / 0.12);
-      --glow-orange: 0 8px 24px rgb(191 68 16 / 0.24);
+      --hero-gradient: linear-gradient(135deg, #071f3d 0%, #0b4935 42%, #08733f 76%, #16834b 100%);
+      --accent-gradient: linear-gradient(135deg, #075b35 0%, #16834b 58%, #75c94f 100%);
+      --warm-card-gradient: linear-gradient(180deg, #fffdf5 0%, #f5efd9 100%);
+      --chocolate-card-gradient: linear-gradient(145deg, #071f3d 0%, #0b4935 100%);
+      --brass-gradient: linear-gradient(90deg, #d5dfc9, #d97732, #d5dfc9);
+      --soft-shadow: 0 4px 18px rgb(7 31 61 / 0.06);
+      --soft-shadow-raised: 0 12px 30px rgb(7 31 61 / 0.12);
+      --glow-orange: 0 8px 24px rgb(22 131 75 / 0.24);
       --warm-hairline: 1px solid var(--outline-variant);
 
       /* Spacing scale */
@@ -720,7 +720,7 @@
     .input-control:focus, .select-control:focus, .textarea-control:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgb(191 68 16 / 0.18);
+      box-shadow: 0 0 0 3px rgb(22 131 75 / 0.18);
     }
 
     /* 9 Tracks Explorer Cards */
